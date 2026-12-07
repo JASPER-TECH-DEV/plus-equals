@@ -1,49 +1,147 @@
-# Plus Equals — Phase 1
+# Plus Equals
 
-A working calculator. Type a space's code and press **=** to open it.
-Hold **=** on a new code (4–12 digits) to create a space.
+A calculator that works like any other. Type a code and press **=**, and it
+opens a private space shared by exactly two people: chat, voice messages,
+photos, notes and files, all end-to-end encrypted.
 
-Phase 1 covers: calculator, local encrypted spaces, codes, decoy-by-convention,
-encrypted notes, change code, delete space, auto-lock, screenshot blocking.
-Chat, gallery, documents, QR pairing and sync come in Phases 2–3.
+First release targets: an Android APK and an installable web app (PWA). Both
+show up as **Calculator**.
 
-## Run it
+## Using it
+
+| Do this | To |
+|---|---|
+| Type a code, press **=** | Open the space with that code |
+| Type a new code (4–12 digits), hold **=** | Create a space, or join your partner's |
+| Tap the calculator icon in a space | Hide it again |
+| Lay the phone face down | Hide it instantly |
+
+A wrong code shows nothing: the calculator just calculates. When your partner
+adds something, the display shows a small **M**, like a calculator with a
+number in memory. With alerts on, the phone shows *Calculator · Calculation
+complete* and nothing else.
+
+### Inside a space
+
+- **Chat**: replies, delete for both, photos, files, voice messages up to 5 minutes, sent and seen ticks
+- **Gallery**: shared photos, including the ones sent in chat
+- **Notes**: shared notes that save as you type
+- **Files**: shared documents up to 25 MB
+- **Activity**: what your partner did and when (opened the space, sent, edited, deleted)
+- **Settings**: name and colour, invite or remove your partner, alerts, change code, delete
+
+## Development
 
 ```bash
 npm install
-npx expo start          # then open in a development build or Expo Go
-npm run web             # browser preview (development only, see below)
-npm test                # calculator + vault tests
-npm run typecheck
-npx expo lint
+cp .env.example .env.local     # leave empty to keep spaces on the device only
+npm run db:start               # local Supabase in Docker (optional)
+npm run web                    # browser
+npm run android                # development build on a device or emulator
 ```
 
-`expo-screen-capture` and `expo-secure-store` need a real device; use a
-development build (`npx expo run:android` / `run:ios`, or `eas build --profile development`).
+Checks, also run by CI on every push:
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run test:backend           # needs the local Supabase stack
+```
+
+### Project layout
+
+```
+src/
+  app/                 routes only; each file renders a screen from a feature
+  features/
+    calculator/        keypad, display and pure calculator logic
+    vault/             codes, device secret, local keys, locking
+    events/            encrypted event log, local stores, projection
+    sync/              Supabase client, sync engine, unread indicator
+    pairing/           QR invites
+    chat/ gallery/ notes/ files/ activity/
+    media/             per-file encryption, local blob cache, players and pickers
+    notifications/     push subscription for web and Android
+    spaces/            create screen, header, tabs, settings
+  shared/              crypto, bytes, storage, theme, time, UI kit
+supabase/
+  migrations/          schema, row level security, storage and push tables
+  functions/notify/    sends the calculator-style ping
+  tests/               row level security tests
+```
 
 ## Security model
 
-| Thing | Where | Form |
+Everything a partner sees is encrypted on the sender's phone. The server stores
+ciphertext, sequence numbers and two anonymous account ids per space.
+
+| Secret | Where it lives | Protection |
 |---|---|---|
-| Device secret (32 random bytes) | OS keystore (`expo-secure-store`, this device only, when unlocked) | raw |
-| Code | nowhere | never stored |
-| Lookup tag | SQLite kv | `HMAC(master, "tag")` |
-| Space key (32 random bytes) | SQLite kv | XChaCha20-Poly1305 under `HMAC(master, "wrap")` |
-| Space name/colour, notes | SQLite kv | XChaCha20-Poly1305 under the space key, AAD binds each item to its space |
+| Device secret | Android keystore; on web, sealed by a non-extractable WebCrypto key | never leaves the device |
+| Code | nowhere | stretched with `scrypt(code, deviceSecret)` |
+| Space local key | device storage | sealed under a key derived from the code |
+| Content keyring (one key per epoch) | device storage | sealed under the local key |
+| Events (messages, notes, …) | device and server | XChaCha20-Poly1305 with the keyring, bound to space and event id |
+| Photos, voice, files | device cache and private bucket | own random key per file, carried only inside an encrypted event |
 
-`master = scrypt(code, deviceSecret, N=2^14, r=8, p=1)`.
-Guessing codes needs the device's keystore secret *and* an scrypt run per guess.
-A wrong code shows nothing: the calculator just keeps calculating.
+- **Pairing**: the QR code carries the space id, a one-time token and the
+  keyring. The server keeps only a hash of the token; an invite works once, for
+  ten minutes, and a space never has more than two members.
+- **Removing a partner** revokes their server access and switches to a new key
+  epoch, so anything added afterwards is unreadable with their old keys.
+- **Recovery**: a partner on a new phone is invited again and gets the full
+  history back.
+- **Locking**: the space locks when the app goes to the background, after five
+  minutes without a touch, or when the phone is laid face down. Locking wipes
+  the keys from memory. Screenshots are blocked inside spaces on Android.
+- **Notifications** never contain content, names or space ids; bursts are
+  throttled to one ping per 30 seconds.
+- **Row level security**: members only see their own spaces; invites, joins
+  and removals go through checked functions. See `supabase/tests`.
 
-Locking (calculator button, app going to background/inactive) drops the key from memory.
+## Deploying
 
-**Web build is a dev preview only**: browsers have no keystore, so the device
-secret sits in `localStorage` (`src/lib/store.web.ts`).
+### Backend
 
-## Layout
+1. Create a Supabase project and link it: `npx supabase link --project-ref <ref>`.
+2. In *Authentication › Sign In / Providers*, enable **Anonymous sign-ins**.
+3. Push the schema: `npx supabase db push`.
+4. Generate web push keys: `npx web-push generate-vapid-keys`.
+5. Set the function secrets and deploy:
 
-- `src/app/` — screens (Expo Router): `index` calculator, `create`, `space/*` notes + settings
-- `src/lib/calc.ts` — pure calculator logic and code detection
-- `src/lib/crypto.ts` — key derivation and sealing
-- `src/lib/vault.ts` — spaces and notes on top of `store`
-- `src/lib/store.ts` / `store.web.ts` — platform storage
+   ```bash
+   npx supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:you@example.com
+   npx supabase functions deploy notify
+   ```
+
+6. Put the project URL, the publishable key and the VAPID public key in the
+   app's environment (`EXPO_PUBLIC_*`, see `.env.example`).
+
+### Web app
+
+```bash
+npm run build:web    # writes dist/
+```
+
+Serve `dist/` from any static host with HTTPS and a fallback to `index.html`.
+Push alerts need HTTPS; on iPhone they work once the app is added to the Home
+Screen.
+
+### Android APK
+
+```bash
+npx eas build --profile preview --platform android
+```
+
+The `preview` profile produces an APK for direct install. Push alerts on
+Android need a Firebase project: add `google-services.json`, upload the FCM key
+to EAS, and set the EAS project id in `app.json`. Without it the app works and
+alerts stay hidden in settings.
+
+A local build also works: `npx expo prebuild -p android`, then
+`cd android && ./gradlew assembleRelease`.
+
+## License
+
+Proprietary. See [LICENSE](LICENSE).
