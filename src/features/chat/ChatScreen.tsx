@@ -42,7 +42,7 @@ function buildRows(messages: Message[]): Row[] {
 export function ChatScreen() {
   const space = useOpenSpace();
   const { messages, latestSeq, sendText, sendMedia, remove, find } = useChat();
-  const { partner, markRead } = useSync();
+  const { partner, markRead, setTyping } = useSync();
   const t = useTheme();
   const { toast, show } = useToast();
   const { upload, busy } = useMediaUpload(show);
@@ -136,6 +136,7 @@ export function ChatScreen() {
         partnerName={partnerName}
         replyTo={replyTo}
         recording={recording}
+        onTyping={setTyping}
         onCancelReply={() => setReplyTo(undefined)}
         onSend={(text) => {
           sendText(text, replyTo?.id);

@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { useOpenSpace } from '@/features/vault/session';
 import { SpaceSync, SyncStatus } from './SpaceSync';
+import { usePresenceChannel } from './usePresence';
 
 type Sync = SyncStatus & {
   partner: { userId: string; readSeq: number } | null;
@@ -8,6 +9,9 @@ type Sync = SyncStatus & {
   readSeq: number;
   markRead: (seq: number) => void;
   engine: SpaceSync;
+  partnerOnline: boolean;
+  partnerTyping: boolean;
+  setTyping: (on: boolean) => void;
 };
 
 const SyncContext = createContext<Sync | null>(null);
@@ -22,6 +26,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, [engine]);
 
   const status = useSyncExternalStore(engine.subscribe, engine.getStatus);
+  const { online, typing, presence } = usePresenceChannel(status.me);
 
   const value = useMemo<Sync>(() => {
     const partner = status.members.find((m) => m.userId !== status.me) ?? null;
@@ -34,8 +39,11 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       markRead: (seq) => {
         engine.markRead(seq).catch(() => undefined);
       },
+      partnerOnline: !!partner && online,
+      partnerTyping: !!partner && typing,
+      setTyping: (on) => presence?.typing(on),
     };
-  }, [status, engine]);
+  }, [status, engine, online, typing, presence]);
 
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }

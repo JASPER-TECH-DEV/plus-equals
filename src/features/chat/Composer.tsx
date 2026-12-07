@@ -18,9 +18,10 @@ type Props = {
   actions?: ReactNode;
   /** Hides the text field while a voice message is being recorded. */
   recording?: boolean;
+  onTyping?: (on: boolean) => void;
 };
 
-export function Composer({ accent, partnerName, replyTo, onCancelReply, onSend, actions, recording }: Props) {
+export function Composer({ accent, partnerName, replyTo, onCancelReply, onSend, actions, recording, onTyping }: Props) {
   const t = useTheme();
   const [text, setText] = useState('');
   const canSend = text.trim().length > 0;
@@ -29,6 +30,7 @@ export function Composer({ accent, partnerName, replyTo, onCancelReply, onSend, 
     if (!canSend) return;
     onSend(text);
     setText('');
+    onTyping?.(false);
   }
 
   return (
@@ -50,7 +52,10 @@ export function Composer({ accent, partnerName, replyTo, onCancelReply, onSend, 
         <TextInput
           value={text}
           editable={!recording}
-          onChangeText={setText}
+          onChangeText={(value) => {
+            setText(value);
+            onTyping?.(value.length > 0);
+          }}
           placeholder="Message"
           placeholderTextColor={t.mut}
           multiline

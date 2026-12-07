@@ -6,23 +6,27 @@ import { useSync } from '@/features/sync/SyncProvider';
 import { useOpenSpace, useSession } from '@/features/vault/session';
 import { Header, IconButton } from '@/shared/ui';
 
-function subtitle(state: SyncState, paired: boolean) {
+type Status = { state: SyncState; paired: boolean; online: boolean; typing: boolean };
+
+function subtitle({ state, paired, online, typing }: Status) {
   if (!backendConfigured || state === 'local') return 'On this phone only';
   if (state === 'offline') return 'Offline · changes will sync later';
   if (state === 'connecting') return 'Connecting…';
-  return paired ? 'Connected' : 'Not shared yet';
+  if (!paired) return 'Not shared yet';
+  if (typing) return 'typing…';
+  return online ? 'Here now' : 'Connected';
 }
 
 export function SpaceHeader() {
   const space = useOpenSpace();
   const { lock } = useSession();
-  const { state, partner } = useSync();
+  const { state, partner, partnerOnline, partnerTyping } = useSync();
   const router = useRouter();
 
   return (
     <Header
       title={space.meta.name}
-      subtitle={subtitle(state, !!partner)}
+      subtitle={subtitle({ state, paired: !!partner, online: partnerOnline, typing: partnerTyping })}
       accent={space.meta.accent}
       left={<IconButton name="calculator-outline" label="Hide and return to calculator" onPress={lock} />}
       right={
