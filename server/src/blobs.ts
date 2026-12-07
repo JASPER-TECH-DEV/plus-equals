@@ -1,6 +1,6 @@
 // Encrypted files on disk, at <dir>/<space id>/<file id>. The bytes are sealed
 // on the phone with a per-file key the server never sees.
-import { link, mkdir, readdir, readFile, rm, statfs, writeFile } from 'node:fs/promises';
+import { link, mkdir, readdir, readFile, rm, stat, statfs, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { ApiError } from './spaces.ts';
@@ -65,6 +65,21 @@ export class Blobs {
     } catch {
       return [];
     }
+  }
+
+  /** How many files are stored and their total size, for the admin page. */
+  async usage(): Promise<{ files: number; bytes: number }> {
+    let files = 0;
+    let bytes = 0;
+    for (const space of (await readdir(this.dir).catch(() => [] as string[])).filter(isUuid)) {
+      for (const name of (await readdir(join(this.dir, space)).catch(() => [] as string[])).filter(isUuid)) {
+        const info = await stat(join(this.dir, space, name)).catch(() => null);
+        if (!info) continue;
+        files += 1;
+        bytes += info.size;
+      }
+    }
+    return { files, bytes };
   }
 
   async removeSpace(spaceId: string): Promise<void> {

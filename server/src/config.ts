@@ -12,6 +12,10 @@ export type Config = {
   /** When set, apps are told to move to this Supabase project. */
   movedTo: { url: string; anonKey: string } | null;
   vapid: { publicKey: string; privateKey: string; subject: string } | null;
+  /** Unlocks the usage numbers at /admin. Without it the page is off. */
+  adminToken: string | null;
+  /** nginx log of landing page visits and APK downloads, written without IPs. */
+  downloadLog: string | null;
 };
 
 function required(env: NodeJS.ProcessEnv, name: string): string {
@@ -23,6 +27,8 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const jwtSecret = required(env, 'JWT_SECRET');
   if (jwtSecret.length < 32) throw new Error('JWT_SECRET must be at least 32 characters');
+  const adminToken = env.ADMIN_TOKEN || null;
+  if (adminToken && adminToken.length < 32) throw new Error('ADMIN_TOKEN must be at least 32 characters');
   const vapidPublic = env.VAPID_PUBLIC_KEY;
   const vapidPrivate = env.VAPID_PRIVATE_KEY;
   return {
@@ -45,5 +51,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       vapidPublic && vapidPrivate
         ? { publicKey: vapidPublic, privateKey: vapidPrivate, subject: env.VAPID_SUBJECT ?? 'mailto:admin@example.com' }
         : null,
+    adminToken,
+    downloadLog: env.DOWNLOAD_LOG || null,
   };
 }

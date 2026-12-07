@@ -38,7 +38,11 @@ export class FakeSender implements PushSender {
 
 export const JWT_SECRET = 'test-secret-that-is-long-enough-for-hs256';
 
-export async function setup(options: Partial<Pick<Deps, 'rateLimit'>> & { readOnly?: boolean; minFreeBytes?: number } = {}) {
+export const ADMIN_TOKEN = 'admin-token-that-is-long-enough-for-tests';
+
+type SetupOptions = Partial<Pick<Deps, 'rateLimit'>> & { readOnly?: boolean; minFreeBytes?: number; downloadLog?: string };
+
+export async function setup(options: SetupOptions = {}) {
   const db = pglite();
   await migrate(db, () => undefined);
   const blobDir = await mkdtemp(join(tmpdir(), 'pe-blobs-'));
@@ -47,7 +51,15 @@ export async function setup(options: Partial<Pick<Deps, 'rateLimit'>> & { readOn
     db,
     blobs: new Blobs(blobDir, options.minFreeBytes ?? 0),
     sender,
-    config: { jwtSecret: JWT_SECRET, trustProxy: false, allowedOrigins: ['https://calc.example'], readOnly: options.readOnly ?? false, movedTo: null },
+    config: {
+      jwtSecret: JWT_SECRET,
+      trustProxy: false,
+      allowedOrigins: ['https://calc.example'],
+      readOnly: options.readOnly ?? false,
+      movedTo: null,
+      adminToken: ADMIN_TOKEN,
+      downloadLog: options.downloadLog ?? null,
+    },
     rateLimit: options.rateLimit,
   });
   await app.ready();

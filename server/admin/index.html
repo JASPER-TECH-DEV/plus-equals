@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0e0e10">
+  <title>Plus Equals · Usage</title>
+  <link rel="stylesheet" href="admin/admin.css">
+  <script src="admin/admin.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Plus Equals <span>usage</span></h1>
+    <button type="button" id="refresh" class="ghost" hidden>Refresh</button>
+    <button type="button" id="signout" class="ghost" hidden>Sign out</button>
+  </header>
+
+  <main>
+    <form id="login" class="card login" autocomplete="off">
+      <label for="key">Admin key</label>
+      <input id="key" type="password" spellcheck="false" autocapitalize="off" required>
+      <label class="check"><input id="remember" type="checkbox" checked> Remember on this device</label>
+      <button type="submit">Open</button>
+      <p id="error" class="error" role="alert"></p>
+    </form>
+
+    <div id="stats" hidden>
+      <p class="updated" id="updated"></p>
+
+      <section>
+        <h2>Spaces</h2>
+        <div class="tiles">
+          <div class="tile big"><b data-k="spaces.total"></b><span>codes set up</span></div>
+          <div class="tile"><b data-k="spaces.paired"></b><span>with a partner</span></div>
+          <div class="tile"><b data-k="spaces.waiting"></b><span>waiting for a partner</span></div>
+          <div class="tile"><b data-k="spaces.today"></b><span>new today</span></div>
+          <div class="tile"><b data-k="spaces.last7"></b><span>new, last 7 days</span></div>
+          <div class="tile"><b data-k="spaces.last30"></b><span>new, last 30 days</span></div>
+        </div>
+        <figure class="chart">
+          <figcaption>New spaces and partners joining, last 30 days</figcaption>
+          <div id="chart-growth"></div>
+          <p class="legend"><i class="a"></i>spaces <i class="b"></i>partners joined</p>
+        </figure>
+      </section>
+
+      <section>
+        <h2>Downloads</h2>
+        <div class="tiles" id="downloads">
+          <div class="tile big"><b data-k="downloads.total"></b><span>APK downloads</span></div>
+          <div class="tile"><b data-k="downloads.last7"></b><span>last 7 days</span></div>
+          <div class="tile"><b data-k="downloads.visits"></b><span>landing page views</span></div>
+          <div class="tile"><b data-k="downloads.visitsLast7"></b><span>views, last 7 days</span></div>
+        </div>
+        <p class="note" id="downloads-note"></p>
+        <figure class="chart">
+          <figcaption>APK downloads per day</figcaption>
+          <div id="chart-downloads"></div>
+        </figure>
+      </section>
+
+      <section>
+        <h2>Active</h2>
+        <div class="tiles">
+          <div class="tile"><b data-k="active.spaces.day"></b><span>spaces today</span></div>
+          <div class="tile"><b data-k="active.spaces.week"></b><span>spaces this week</span></div>
+          <div class="tile"><b data-k="active.spaces.month"></b><span>spaces this month</span></div>
+          <div class="tile"><b data-k="active.users.day"></b><span>people today</span></div>
+          <div class="tile"><b data-k="active.users.week"></b><span>people this week</span></div>
+          <div class="tile"><b data-k="active.users.month"></b><span>people this month</span></div>
+        </div>
+        <figure class="chart">
+          <figcaption>Spaces used per day</figcaption>
+          <div id="chart-active"></div>
+        </figure>
+      </section>
+
+      <section>
+        <h2>Still using it</h2>
+        <div class="tiles">
+          <div class="tile"><b id="ret7"></b><span id="ret7-of"></span></div>
+          <div class="tile"><b id="ret30"></b><span id="ret30-of"></span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Devices</h2>
+        <div class="tiles">
+          <div class="tile"><b data-k="accounts.total"></b><span>devices</span></div>
+          <div class="tile"><b data-k="accounts.android"></b><span>Android app</span></div>
+          <div class="tile"><b data-k="accounts.web"></b><span>web app (iPhone, computer)</span></div>
+          <div class="tile"><b data-k="accounts.unknown"></b><span>from before this was counted</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Synced</h2>
+        <div class="tiles">
+          <div class="tile"><b data-k="synced.events"></b><span>sealed items (messages, notes, edits…)</span></div>
+          <div class="tile"><b data-k="synced.eventsLast7"></b><span>items, last 7 days</span></div>
+          <div class="tile"><b data-k="synced.files" ></b><span>photos, voice and files</span></div>
+          <div class="tile"><b data-k="synced.fileBytes" data-f="bytes"></b><span>file storage used</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>By week</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Week of</th><th>Spaces</th><th>Partners</th><th>Active</th><th>APK</th></tr></thead>
+            <tbody id="weeks"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="privacy">
+        <h2>What this counts</h2>
+        <p>Only what the server already sees to sync: how many rows there are, when they were made, and how big they are. Everything people write, say or share is sealed on their phones, so the server can't tell a message from a note and nothing here can open one.</p>
+        <p>No codes, names, phone numbers or IP addresses are stored or shown. A device is a random id, and the only thing recorded about it is whether it's the Android app or the web app. Downloads and page views come from a web server log that leaves out IP addresses.</p>
+        <p>"Active" means something was synced in the space that day, including just opening it. Days are in UTC.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

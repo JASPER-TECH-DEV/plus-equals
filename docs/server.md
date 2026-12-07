@@ -74,6 +74,30 @@ sudo systemctl restart plus-equals
 `.env` and `data/` must stay owned by `plus-equals`; the service exits with
 `JWT_SECRET is not set` when it can't read `.env`.
 
+## Usage page
+
+`/admin` shows how the app is doing: spaces set up, spaces with a partner,
+active spaces and people, Android or web, how many spaces are still used after
+7 and 30 days, and APK downloads. It counts only what the server already
+stores to sync (rows, dates, sizes); content stays sealed and no codes or IPs
+are kept.
+
+Turn it on with a random key: make one with `openssl rand -hex 24`, add it to
+`.env` as `ADMIN_TOKEN=<key>` and restart the service. Keep the key in a
+password manager.
+
+Open `https://<server>/admin` on any device and enter the key.
+
+Downloads and landing page views come from an nginx log that leaves out IP
+addresses. Use [deploy/landing-nginx.conf](../server/deploy/landing-nginx.conf)
+for the landing page, then:
+
+```sh
+sudo install -d -m 755 /var/log/plus-equals
+sudo nginx -t && sudo systemctl reload nginx
+echo 'DOWNLOAD_LOG=/var/log/plus-equals/site.log' | sudo tee -a /opt/plus-equals/server/.env
+```
+
 ## Disk
 
 The server refuses uploads when less than 512 MB would be left free, so it

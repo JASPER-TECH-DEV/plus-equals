@@ -3,6 +3,7 @@ import rateLimit from '@fastify/rate-limit';
 import websocket from '@fastify/websocket';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { checkSecret, createAccount, Sessions } from './accounts.ts';
+import { adminRoutes } from './admin.ts';
 import { Blobs, isUuid, MAX_BLOB_BYTES } from './blobs.ts';
 import type { Config } from './config.ts';
 import type { Db } from './db.ts';
@@ -19,7 +20,7 @@ declare module 'fastify' {
 
 export type Deps = {
   db: Db;
-  config: Pick<Config, 'jwtSecret' | 'trustProxy' | 'allowedOrigins' | 'readOnly' | 'movedTo'>;
+  config: Pick<Config, 'jwtSecret' | 'trustProxy' | 'allowedOrigins' | 'readOnly' | 'movedTo' | 'adminToken' | 'downloadLog'>;
   blobs: Blobs;
   sender: PushSender;
   logger?: boolean;
@@ -112,7 +113,10 @@ export async function buildApp(deps: Deps) {
       : { backend: 'own', readOnly: config.readOnly },
   );
 
-  app.post('/v1/accounts', { config: { rateLimit: { max: 10, timeWindow: '1 hour' } } }, async () => createAccount(db));
+  // Browsers always send an Origin on this cross-site POST; the Android app never does.
+  app.post('/v1/accounts', { config: { rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (req) =>
+    createAccount(db, req.headers.origin ? 'web' : 'android'),
+  );
 
   app.post<{ Body: { id: string; secret: string } }>(
     '/v1/session',
@@ -341,6 +345,8 @@ export async function buildApp(deps: Deps) {
   });
 
   app.get('/v1/live', { websocket: true }, (socket) => hub.attach(socket));
+
+  await app.register(adminRoutes, { db, blobs, token: config.adminToken, downloadLog: config.downloadLog });
 
   app.addHook('onClose', async () => hub.close());
 

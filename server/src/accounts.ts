@@ -48,11 +48,13 @@ export class Sessions {
   }
 }
 
-export async function createAccount(db: Queryable): Promise<{ id: string; secret: string }> {
+export type Platform = 'android' | 'web';
+
+export async function createAccount(db: Queryable, platform: Platform): Promise<{ id: string; secret: string }> {
   const id = randomUUID();
   const secret = b64url(randomBytes(32));
   const hash = await bcrypt.hash(secret, BCRYPT_ROUNDS);
-  await db.query('insert into accounts (id, secret_hash) values ($1, $2)', [id, hash]);
+  await db.query('insert into accounts (id, secret_hash, platform) values ($1, $2, $3)', [id, hash, platform]);
   return { id, secret };
 }
 
