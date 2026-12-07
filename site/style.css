@@ -34,16 +34,59 @@ a { color: inherit; }
 .skip { position: absolute; left: -999px; top: 8px; background: var(--amber); color: var(--amber-ink); padding: 8px 12px; border-radius: 8px; z-index: 10; }
 .skip:focus { left: 8px; }
 
+/* Header: stays in reach while scrolling. On phones the links fold into a menu. */
 .top {
+  position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: 12px;
-  padding: 20px var(--pad);
+  padding: 14px var(--pad);
+  padding-top: max(14px, env(safe-area-inset-top));
   font: 500 14px/1 var(--sans);
+  background: rgba(14, 14, 16, .86);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color .2s;
 }
+.top.scrolled { border-bottom-color: var(--line); }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
 .top .mark img { display: block; border-radius: 7px; }
 .top nav { margin-left: auto; display: flex; gap: 28px; }
 .top nav a { text-decoration: none; color: var(--muted); }
 .top nav a:hover { color: var(--paper); }
-@media (max-width: 560px) { .top nav { display: none; } }
+.btn.small-btn { height: 38px; padding: 0 18px; font-size: 14px; }
+.burger { display: none; }
+
+@media (max-width: 760px) {
+  .top .small-btn { margin-left: auto; }
+  .burger {
+    display: grid; place-content: center; gap: 6px;
+    width: 42px; height: 42px; padding: 0;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--ink-2); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .burger span { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--paper); transition: transform .2s; }
+  .burger[aria-expanded="true"] span:first-child { transform: translateY(4px) rotate(45deg); }
+  .burger[aria-expanded="true"] span:last-child { transform: translateY(-4px) rotate(-45deg); }
+
+  .top nav {
+    position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; gap: 0;
+    margin: 0; padding: 8px var(--pad) 20px;
+    background: var(--ink); border-bottom: 1px solid var(--line);
+    visibility: hidden; opacity: 0; transform: translateY(-8px);
+    transition: opacity .18s, transform .18s, visibility 0s .18s;
+  }
+  .top nav.open { visibility: visible; opacity: 1; transform: none; transition: opacity .18s, transform .18s; }
+  .top nav a { padding: 16px 0; font-size: 20px; font-family: var(--serif); color: var(--paper); border-bottom: 1px solid var(--line); }
+  .top nav a:last-child { border-bottom: 0; }
+}
+@media (max-width: 380px) { .top .name { display: none; } }
+
+/* The two ways in, right under the promise. */
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 36px 0 0; }
+.btn small { margin-left: 8px; font: 500 12px/1 var(--mono); opacity: .7; }
+section[id] { scroll-margin-top: 72px; }
 
 section { padding: clamp(72px, 12vw, 160px) var(--pad); border-top: 1px solid var(--line); }
 .label, .kicker {
