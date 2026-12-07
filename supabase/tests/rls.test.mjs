@@ -94,6 +94,19 @@ describe('row level security', () => {
     assert.ok(sneaky.error);
   });
 
+  it('keeps push targets private and lets an endpoint move between accounts', async () => {
+    const endpoint = `https://push.example/${randomUUID()}`;
+    await rpc(alice.client, 'register_push', { p_kind: 'web', p_endpoint: endpoint, p_keys: { p256dh: 'x', auth: 'y' } });
+    const { data: theirs } = await eve.client.from('push_targets').select('*').eq('endpoint', endpoint);
+    assert.deepEqual(theirs, []);
+    const { error } = await eve.client.from('push_targets').insert({ endpoint: `${endpoint}/2`, user_id: eve.id, kind: 'web' });
+    assert.ok(error);
+    await rpc(eve.client, 'register_push', { p_kind: 'web', p_endpoint: endpoint });
+    const { data: mine } = await alice.client.from('push_targets').select('*').eq('endpoint', endpoint);
+    assert.deepEqual(mine, []);
+    await rpc(eve.client, 'unregister_push', { p_endpoint: endpoint });
+  });
+
   it('removes the partner, who then loses access', async () => {
     await rpc(alice.client, 'remove_partner', { p_space: space });
     const { data } = await bob.client.from('events').select('seq').eq('space_id', space);
