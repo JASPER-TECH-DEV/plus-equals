@@ -1,4 +1,4 @@
-import { changeCode, createSpace, deleteSpace, saveKeyring, saveMeta, unlock } from './vault';
+import { changeCode, createSpace, deleteSpace, nextKeyring, saveKeyring, saveMeta, unlock } from './vault';
 
 const mockMem = new Map<string, string>();
 
@@ -47,7 +47,8 @@ describe('vault', () => {
 
   it('keeps a rotated keyring', async () => {
     const space = (await unlock('1234'))!;
-    const rotated = { epoch: 1, keys: { ...space.keyring.keys, 1: new Uint8Array(32).fill(7) } };
+    const rotated = nextKeyring(space.keyring);
+    expect(Object.keys(rotated.keys)).toHaveLength(2);
     await saveKeyring(space, rotated);
     expect((await unlock('1234'))!.keyring.epoch).toBe(1);
     expect((await unlock('1234'))!.keyring.keys[1]).toEqual(rotated.keys[1]);

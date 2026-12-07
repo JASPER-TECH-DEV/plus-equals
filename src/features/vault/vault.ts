@@ -182,6 +182,12 @@ export function saveKeyring(space: Unlocked, keyring: Keyring): Promise<void> {
   });
 }
 
+/** Adds a fresh content key. Older keys stay so history still opens. */
+export function nextKeyring(keyring: Keyring): Keyring {
+  const epoch = keyring.epoch + 1;
+  return { epoch, keys: { ...keyring.keys, [epoch]: newKey() } };
+}
+
 export function deleteSpace(id: string): Promise<void> {
   return serial(async () => {
     await writeJson(K.spaces, (await readSpaces()).filter((s) => s.id !== id));
