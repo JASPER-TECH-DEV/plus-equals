@@ -54,3 +54,6 @@ supabase/functions/.env
 server/.env
 server/data/
 dist-apk/
+
+# cloudflare
+.wrangler/
