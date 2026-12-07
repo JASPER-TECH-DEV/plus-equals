@@ -200,7 +200,8 @@ kbd {
 .btn { display: inline-flex; align-items: center; height: 56px; padding: 0 28px; border-radius: 999px; font: 500 16px/1 var(--sans); text-decoration: none; }
 .btn.primary { background: var(--amber); color: var(--amber-ink); }
 .btn.primary:hover { background: #f6b557; }
-.btn.ghost { border: 1px solid var(--line); color: var(--muted); }
+.btn.ghost { border: 1px solid var(--dim); color: var(--paper); }
+.btn.ghost:hover { border-color: var(--paper); }
 .small { font-size: 14px; color: var(--muted); margin: 0; }
 
 footer {
