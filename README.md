@@ -7,6 +7,13 @@ photos, notes and files, all end-to-end encrypted.
 First release targets: an Android APK and an installable web app (PWA). Both
 show up as **Calculator**.
 
+Website: [plusequals.nebras.space](https://plusequals.nebras.space)
+
+> **Status: early.** The encryption is built from well-known, reviewed
+> primitives (scrypt, XChaCha20-Poly1305), but the app itself has not had an
+> independent security audit. The disguise hides a space from a glance at the
+> phone, not from someone who already knows what to look for.
+
 ## Using it
 
 | Do this | To |
@@ -161,6 +168,21 @@ A local build also works: `npx expo prebuild -p android`, then
 On Windows, native builds hit the 260-character path limit from a deep
 folder: enable long paths, or build from a copy at a short path such as `C:\pe`.
 
+## Reporting a security problem
+
+Please don't open a public issue. Report it privately with **Report a
+vulnerability** on the repository's **Security** tab, with the
+details and steps to reproduce, and give a reasonable time to fix it before
+publishing.
+
+## Contributing
+
+Issues and pull requests are welcome. Run the checks in
+[Development](#development) before sending a change, and keep comments to the
+*why*: the code should explain the *what*.
+
 ## License
 
-Proprietary. See [LICENSE](LICENSE).
+[AGPL-3.0](LICENSE). You can use, study, change and share it. If you run a
+changed version as a service for others, you must publish your changes under
+the same license.
