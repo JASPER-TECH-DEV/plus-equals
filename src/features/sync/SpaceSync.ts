@@ -1,9 +1,9 @@
-import type { RealtimeChannel } from '@supabase/supabase-js';
 import { bus } from '@/features/events/bus';
 import { eventStore } from '@/features/events/store';
 import { uploadPending } from '@/features/media/media';
 import { store } from '@/shared/storage/store';
 import { api, Member } from './api';
+import type { Unsubscribe } from './backend/types';
 import { backendConfigured, ensureUser } from './client';
 
 export type SyncState = 'local' | 'connecting' | 'online' | 'offline';
@@ -30,7 +30,7 @@ export async function clearSyncCursor(spaceId: string) {
 export class SpaceSync {
   private status: SyncStatus = { state: backendConfigured ? 'connecting' : 'local', me: null, members: [] };
   private listeners = new Set<() => void>();
-  private channel: RealtimeChannel | null = null;
+  private unwatch: Unsubscribe | null = null;
   private stopOutbox: (() => void) | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private failures = 0;
@@ -63,8 +63,8 @@ export class SpaceSync {
     this.stopped = true;
     this.stopOutbox?.();
     if (this.retryTimer) clearTimeout(this.retryTimer);
-    if (this.channel) api.realtime().removeChannel(this.channel);
-    this.channel = null;
+    this.unwatch?.();
+    this.unwatch = null;
     this.listeners.clear();
   }
 
@@ -96,24 +96,17 @@ export class SpaceSync {
   }
 
   private listen() {
-    if (this.channel) return;
-    const sb = api.realtime();
-    this.channel = sb
-      .channel(`space:${this.spaceId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'events', filter: `space_id=eq.${this.spaceId}` }, () => {
-        this.pull().catch(() => this.scheduleRetry());
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'space_members', filter: `space_id=eq.${this.spaceId}` }, () => {
-        this.refreshMembers().catch(() => undefined);
-      })
-      .subscribe((state) => {
-        if (state === 'SUBSCRIBED') {
-          this.set({ state: 'online' });
-          this.pull().catch(() => undefined);
-        } else if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') {
-          this.set({ state: 'offline' });
-        }
-      });
+    if (this.unwatch) return;
+    this.unwatch = api.watchSpace(this.spaceId, {
+      onEvents: () => this.pull().catch(() => this.scheduleRetry()),
+      onMembers: () => this.refreshMembers().catch(() => undefined),
+      onState: (online) => {
+        if (!online) return this.set({ state: 'offline' });
+        this.set({ state: 'online' });
+        // Catch up on anything sent while the connection was down.
+        this.pull().catch(() => undefined);
+      },
+    });
   }
 
   flush(): Promise<void> {

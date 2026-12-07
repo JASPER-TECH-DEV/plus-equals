@@ -26,14 +26,10 @@ export function useHasUnread(): boolean {
   useEffect(() => {
     if (!backendConfigured) return;
     const sub = AppState.addEventListener('change', (state) => state === 'active' && check());
-    const channel = api
-      .realtime()
-      .channel('unread')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'events' }, () => check())
-      .subscribe();
+    const unwatch = api.watchUnread(() => check());
     return () => {
       sub.remove();
-      api.realtime().removeChannel(channel);
+      unwatch();
     };
   }, [check]);
 

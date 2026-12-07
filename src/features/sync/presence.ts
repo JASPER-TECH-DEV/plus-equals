@@ -1,8 +1,8 @@
-import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { Keyring } from '@/features/vault/types';
 import { toBase64 } from '@/shared/bytes';
 import { sha256Hex } from '@/shared/crypto';
 import { api } from './api';
+import type { PresenceLink } from './backend/types';
 
 export type PresenceState = { online: boolean; typing: boolean };
 
@@ -19,7 +19,7 @@ function topic(spaceId: string, keyring: Keyring) {
 
 /** Ephemeral "online" and "typing" signals. Nothing here is stored. */
 export class Presence {
-  private channel: RealtimeChannel | null = null;
+  private link: PresenceLink | null = null;
   private state: PresenceState = { online: false, typing: false };
   private listeners = new Set<() => void>();
   private typingTimer: ReturnType<typeof setTimeout> | null = null;
@@ -44,22 +44,14 @@ export class Presence {
   }
 
   start() {
-    const channel = api.realtime().channel(topic(this.spaceId, this.keyring), { config: { presence: { key: this.me } } });
-    channel
-      .on('presence', { event: 'sync' }, () => {
-        const others = Object.keys(channel.presenceState()).filter((k) => k !== this.me);
-        this.set({ online: others.length > 0, typing: others.length > 0 && this.state.typing });
-      })
-      .on('broadcast', { event: 'typing' }, ({ payload }) => {
-        if (payload?.from === this.me) return;
+    this.link = api.presence(topic(this.spaceId, this.keyring), this.me, {
+      onOnline: (online) => this.set({ online, typing: online && this.state.typing }),
+      onTyping: (on) => {
         if (this.typingTimer) clearTimeout(this.typingTimer);
-        this.set({ typing: !!payload?.on });
-        if (payload?.on) this.typingTimer = setTimeout(() => this.set({ typing: false }), TYPING_TTL_MS);
-      })
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') channel.track({}).catch(() => undefined);
-      });
-    this.channel = channel;
+        this.set({ typing: on });
+        if (on) this.typingTimer = setTimeout(() => this.set({ typing: false }), TYPING_TTL_MS);
+      },
+    });
   }
 
   /** Throttled: at most one "typing" signal every few seconds. */
@@ -67,13 +59,13 @@ export class Presence {
     const now = Date.now();
     if (on && now - this.lastTypingSent < TYPING_TTL_MS / 2) return;
     this.lastTypingSent = on ? now : 0;
-    this.channel?.send({ type: 'broadcast', event: 'typing', payload: { from: this.me, on } }).catch(() => undefined);
+    this.link?.typing(on);
   }
 
   stop() {
     if (this.typingTimer) clearTimeout(this.typingTimer);
-    if (this.channel) api.realtime().removeChannel(this.channel);
-    this.channel = null;
+    this.link?.stop();
+    this.link = null;
     this.listeners.clear();
   }
 }

@@ -43,30 +43,16 @@ export async function storeMedia(spaceId: string, bytes: Uint8Array, info: Media
   return { ...info, path, key: toBase64(key), size: bytes.length };
 }
 
-const isDuplicate = (error: { message?: string; statusCode?: string }) =>
-  error.statusCode === '409' || /exists/i.test(error.message ?? '');
-
 export async function uploadPending(spaceId: string) {
   const paths = await readPending(spaceId);
   if (!paths.length) return;
   const left = [...paths];
   for (const path of paths) {
     const sealed = await blobCache.get(path);
-    if (sealed) {
-      const { error } = await api.storage().upload(path, sealed.slice().buffer, { contentType: 'application/octet-stream' });
-      if (error && !isDuplicate(error as { message?: string; statusCode?: string })) throw error;
-    }
+    if (sealed) await api.uploadFile(path, sealed);
     left.splice(left.indexOf(path), 1);
     await writePending(spaceId, left);
   }
-}
-
-async function download(path: string): Promise<Uint8Array> {
-  const { data, error } = await api.storage().createSignedUrl(path, 60);
-  if (error || !data) throw error ?? new Error('media-unavailable');
-  const res = await fetch(data.signedUrl);
-  if (!res.ok) throw new Error('media-unavailable');
-  return new Uint8Array(await res.arrayBuffer());
 }
 
 const inflight = new Map<string, Promise<Uint8Array>>();
@@ -78,7 +64,7 @@ export function loadMedia(ref: MediaRef): Promise<Uint8Array> {
     job = (async () => {
       let sealed = await blobCache.get(ref.path);
       if (!sealed) {
-        sealed = await download(ref.path);
+        sealed = await api.downloadFile(ref.path);
         await blobCache.put(ref.path, sealed);
       }
       return openBytes(fromBase64(ref.key), sealed, aad(ref.path));
@@ -92,7 +78,7 @@ export async function removeMedia(spaceId: string, ref: MediaRef) {
   await blobCache.remove(ref.path);
   const pending = await readPending(spaceId);
   if (pending.includes(ref.path)) await writePending(spaceId, pending.filter((p) => p !== ref.path));
-  else if (backendConfigured) await api.storage().remove([ref.path]).catch(() => undefined);
+  else if (backendConfigured) await api.removeFiles([ref.path]).catch(() => undefined);
 }
 
 export async function clearMedia(spaceId: string) {

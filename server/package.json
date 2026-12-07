@@ -10,7 +10,8 @@
     "start": "node src/index.ts",
     "migrate": "node src/migrate.ts",
     "test": "node --test --test-concurrency=1 \"test/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "serve:test": "node test/serve.ts"
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.0",

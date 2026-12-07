@@ -1,64 +1,60 @@
-import 'react-native-url-polyfill/auto';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { AppState, Platform } from 'react-native';
 import { bus } from '@/features/events/bus';
 import { store } from '@/shared/storage/store';
+import { fetchServerConfig, ownBackend } from './backend/own';
+import { supabaseBackend } from './backend/supabase';
+import type { Backend } from './backend/types';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+const syncUrl = process.env.EXPO_PUBLIC_SYNC_URL?.replace(/\/+$/, '');
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
-export const backendConfigured = !!url && !!anonKey;
+/** Where the own server said its data went. Read once per app start. */
+const MOVED_KEY = 'sync:moved';
 
-let client: SupabaseClient | null = null;
+export const backendConfigured = !!syncUrl || (!!supabaseUrl && !!supabaseKey);
 
-export function supabase(): SupabaseClient | null {
-  if (!backendConfigured) return null;
-  client ??= createClient(url!, anonKey!, {
-    auth: {
-      storage: {
-        getItem: (key) => store.getItem(`auth:${key}`),
-        setItem: (key, value) => store.setItem(`auth:${key}`, value),
-        removeItem: (key) => store.removeItem(`auth:${key}`),
-      },
-      storageKey: 'pe-auth',
-      autoRefreshToken: true,
-      persistSession: true,
-      detectSessionInUrl: false,
-    },
-  });
-  return client;
-}
+let chosen: Promise<Backend> | null = null;
 
-if (backendConfigured && Platform.OS !== 'web') {
-  AppState.addEventListener('change', (state) => {
-    const auth = supabase()?.auth;
-    if (state === 'active') auth?.startAutoRefresh();
-    else auth?.stopAutoRefresh();
-  });
+/**
+ * The own server wins when both are set. Once it reports that its data moved
+ * to Supabase, the app goes there from its next start, with the same account.
+ */
+export function backend(): Promise<Backend> {
+  chosen ??= (async () => {
+    if (syncUrl) {
+      const moved = await store.getItem(MOVED_KEY);
+      if (moved) {
+        const { url, anonKey } = JSON.parse(moved) as { url: string; anonKey: string };
+        return supabaseBackend(url, anonKey);
+      }
+      fetchServerConfig(syncUrl).then(async (config) => {
+        if (config?.backend === 'supabase') {
+          await store.setItem(MOVED_KEY, JSON.stringify({ url: config.url, anonKey: config.anonKey }));
+        }
+      });
+      return ownBackend(syncUrl);
+    }
+    if (supabaseUrl && supabaseKey) return supabaseBackend(supabaseUrl, supabaseKey);
+    throw new Error('backend-not-configured');
+  })();
+  return chosen;
 }
 
 /** The device's anonymous account id, if it already has one. Never creates one. */
 export async function currentUserId(): Promise<string | null> {
-  const sb = supabase();
-  if (!sb) return null;
-  const { data } = await sb.auth.getSession();
-  const id = data.session?.user.id ?? null;
+  if (!backendConfigured) return null;
+  const id = await (await backend()).currentUserId();
   bus.setUserId(id);
   return id;
 }
 
 let signingIn: Promise<string | null> | null = null;
 
-/** Signs in anonymously on first use. The account holds no personal data. */
+/** Creates the anonymous account on first use. The account holds no personal data. */
 export function ensureUser(): Promise<string | null> {
   signingIn ??= (async () => {
-    const sb = supabase();
-    if (!sb) return null;
-    const existing = await currentUserId();
-    if (existing) return existing;
-    const { data, error } = await sb.auth.signInAnonymously();
-    if (error) throw error;
-    const id = data.user?.id ?? null;
+    if (!backendConfigured) return null;
+    const id = await (await backend()).ensureUser();
     bus.setUserId(id);
     return id;
   })().finally(() => {

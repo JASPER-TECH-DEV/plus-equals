@@ -1,113 +1,65 @@
 import type { EventRecord } from '@/features/events/types';
-import { supabase } from './client';
+import type { Backend, PresenceLink, PresenceWatch, SpaceWatch, Unsubscribe } from './backend/types';
+import { backend } from './client';
 
-type EventRow = {
-  seq: number;
-  space_id: string;
-  client_id: string;
-  author: string | null;
-  body: string;
-  quiet: boolean;
-  created_at: string;
-};
+export type { Member } from './backend/types';
 
-export type Member = { userId: string; readSeq: number; joinedAt: number };
+type Async<K extends keyof Backend> = Backend[K] extends (...args: infer A) => Promise<infer R> ? (...args: A) => Promise<R> : never;
 
-const PAGE = 500;
+const forward =
+  <K extends keyof Backend>(name: K): Async<K> =>
+  (async (...args: unknown[]) => {
+    const b = await backend();
+    return (b[name] as (...a: unknown[]) => unknown)(...args);
+  }) as Async<K>;
 
-function db() {
-  const sb = supabase();
-  if (!sb) throw new Error('backend-not-configured');
-  return sb;
+/** Starts listening once the backend is known; stopping early cancels it. */
+function later(start: (b: Backend) => Unsubscribe, onFail?: () => void): Unsubscribe {
+  let stop: Unsubscribe | null = null;
+  let cancelled = false;
+  backend().then(
+    (b) => {
+      if (!cancelled) stop = start(b);
+    },
+    () => onFail?.(),
+  );
+  return () => {
+    cancelled = true;
+    stop?.();
+  };
 }
 
-const toRecord = (row: EventRow): EventRecord => ({
-  clientId: row.client_id,
-  spaceId: row.space_id,
-  seq: row.seq,
-  author: row.author,
-  body: row.body,
-  createdAt: Date.parse(row.created_at),
-  quiet: row.quiet,
-});
-
-async function rpc<T = void>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
-  const { data, error } = await db().rpc(fn, args);
-  if (error) throw Object.assign(new Error(error.message), { code: error.code });
-  return data as T;
-}
-
+/** The sync server, whichever one this build talks to. */
 export const api = {
-  createSpace: (spaceId: string) => rpc('create_space', { p_space: spaceId }),
+  createSpace: forward('createSpace'),
+  createInvite: forward('createInvite'),
+  joinSpace: forward('joinSpace'),
+  markRead: forward('markRead'),
+  removePartner: forward('removePartner'),
+  leaveSpace: forward('leaveSpace'),
+  unreadTotal: forward('unreadTotal'),
+  members: forward('members'),
+  pullEvents: forward('pullEvents') as (spaceId: string, afterSeq: number) => Promise<EventRecord[]>,
+  pushEvents: forward('pushEvents') as (records: EventRecord[]) => Promise<EventRecord[]>,
+  registerPush: forward('registerPush'),
+  unregisterPush: forward('unregisterPush'),
+  notify: forward('notify'),
+  uploadFile: forward('uploadFile'),
+  downloadFile: forward('downloadFile'),
+  removeFiles: forward('removeFiles'),
+  listFiles: forward('listFiles'),
 
-  createInvite: (spaceId: string, tokenHash: string, ttlSeconds: number) =>
-    rpc<string>('create_invite', { p_space: spaceId, p_token_hash: tokenHash, p_ttl_seconds: ttlSeconds }),
+  watchSpace: (spaceId: string, watch: SpaceWatch): Unsubscribe =>
+    later((b) => b.watchSpace(spaceId, watch), () => watch.onState(false)),
 
-  joinSpace: (spaceId: string, token: string) => rpc('join_space', { p_space: spaceId, p_token: token }),
+  watchUnread: (onChange: () => void): Unsubscribe => later((b) => b.watchUnread(onChange)),
 
-  markRead: (spaceId: string, seq: number) => rpc('mark_read', { p_space: spaceId, p_seq: seq }),
-
-  removePartner: (spaceId: string) => rpc('remove_partner', { p_space: spaceId }),
-
-  leaveSpace: (spaceId: string) => rpc<boolean>('leave_space', { p_space: spaceId }),
-
-  unreadTotal: () => rpc<number>('unread_total'),
-
-  registerPush: (kind: 'web' | 'expo', endpoint: string, keys?: Record<string, string>) =>
-    rpc('register_push', { p_kind: kind, p_endpoint: endpoint, p_keys: keys ?? null }),
-
-  unregisterPush: (endpoint: string) => rpc('unregister_push', { p_endpoint: endpoint }),
-
-  /** Asks the server to ping the partner. The request names only the space. */
-  async notify(spaceId: string) {
-    const { error } = await db().functions.invoke('notify', { body: { space: spaceId } });
-    if (error) throw error;
-  },
-
-  async members(spaceId: string): Promise<Member[]> {
-    const { data, error } = await db().from('space_members').select('user_id, read_seq, joined_at').eq('space_id', spaceId);
-    if (error) throw error;
-    return (data ?? []).map((m) => ({ userId: m.user_id, readSeq: m.read_seq, joinedAt: Date.parse(m.joined_at) }));
-  },
-
-  async pullEvents(spaceId: string, afterSeq: number): Promise<EventRecord[]> {
-    const out: EventRecord[] = [];
-    let cursor = afterSeq;
-    for (;;) {
-      const { data, error } = await db()
-        .from('events')
-        .select('seq, space_id, client_id, author, body, quiet, created_at')
-        .eq('space_id', spaceId)
-        .gt('seq', cursor)
-        .order('seq')
-        .limit(PAGE);
-      if (error) throw error;
-      const rows = (data ?? []) as EventRow[];
-      out.push(...rows.map(toRecord));
-      if (rows.length < PAGE) return out;
-      cursor = rows[rows.length - 1].seq;
-    }
-  },
-
-  /** Inserts events. Already-sent ones (same client id) are fetched back instead of failing. */
-  async pushEvents(records: EventRecord[]): Promise<EventRecord[]> {
-    if (!records.length) return [];
-    const { data, error } = await db()
-      .from('events')
-      .upsert(
-        records.map((r) => ({ space_id: r.spaceId, client_id: r.clientId, body: r.body, quiet: r.quiet })),
-        { onConflict: 'client_id', ignoreDuplicates: true },
-      )
-      .select('seq, space_id, client_id, author, body, quiet, created_at');
-    if (error) throw error;
-    return ((data ?? []) as EventRow[]).map(toRecord);
-  },
-
-  storage() {
-    return db().storage.from('blobs');
-  },
-
-  realtime() {
-    return db();
+  presence(topic: string, me: string, watch: PresenceWatch): PresenceLink {
+    let link: PresenceLink | null = null;
+    const stop = later((b) => {
+      link = b.presence(topic, me, watch);
+      return link.stop;
+    });
+    return { typing: (on) => link?.typing(on), stop };
   },
 };
