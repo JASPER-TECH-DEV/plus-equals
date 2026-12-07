@@ -2,6 +2,7 @@ type Listener = (spaceId: string) => void;
 
 const changeListeners = new Set<Listener>();
 const outboxListeners = new Set<Listener>();
+const userListeners = new Set<() => void>();
 let userId: string | null = null;
 
 /** Lets screens and the sync engine react to each other without importing each other. */
@@ -28,6 +29,12 @@ export const bus = {
     return userId;
   },
   setUserId(id: string | null) {
+    if (id === userId) return;
     userId = id;
+    userListeners.forEach((l) => l());
+  },
+  onUserChanged(listener: () => void) {
+    userListeners.add(listener);
+    return () => void userListeners.delete(listener);
   },
 };

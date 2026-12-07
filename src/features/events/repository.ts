@@ -13,7 +13,7 @@ export class SpaceRepository {
   private snapshot: Snapshot = { events: [], ready: false };
   private listeners = new Set<() => void>();
   private decoded = new Map<string, Payload | null>();
-  private stopBus: (() => void) | null = null;
+  private unsubscribers: (() => void)[] = [];
 
   constructor(
     readonly spaceId: string,
@@ -22,14 +22,17 @@ export class SpaceRepository {
   ) {}
 
   start() {
-    this.stopBus = bus.onChanged((id) => {
-      if (id === this.spaceId) this.load();
-    });
+    this.unsubscribers = [
+      bus.onChanged((id) => {
+        if (id === this.spaceId) this.load();
+      }),
+      bus.onUserChanged(() => this.load()),
+    ];
     this.load();
   }
 
   stop() {
-    this.stopBus?.();
+    this.unsubscribers.forEach((u) => u());
     this.listeners.clear();
     this.decoded.clear();
   }

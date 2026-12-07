@@ -7,6 +7,7 @@ import { Header, IconButton } from '@/shared/ui';
 import { ChangeCodeSection } from './settings/ChangeCodeSection';
 import { DangerSection } from './settings/DangerSection';
 import { LookSection } from './settings/LookSection';
+import { PartnerSection } from './settings/PartnerSection';
 
 export function SpaceSettingsScreen() {
   const space = useOpenSpace();
@@ -23,6 +24,7 @@ export function SpaceSettingsScreen() {
       <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <LookSection />
+          <PartnerSection />
           <ChangeCodeSection />
           <DangerSection />
         </ScrollView>
