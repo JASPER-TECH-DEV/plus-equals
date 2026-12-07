@@ -53,6 +53,17 @@ export const api = {
 
   unreadTotal: () => rpc<number>('unread_total'),
 
+  registerPush: (kind: 'web' | 'expo', endpoint: string, keys?: Record<string, string>) =>
+    rpc('register_push', { p_kind: kind, p_endpoint: endpoint, p_keys: keys ?? null }),
+
+  unregisterPush: (endpoint: string) => rpc('unregister_push', { p_endpoint: endpoint }),
+
+  /** Asks the server to ping the partner. The request names only the space. */
+  async notify(spaceId: string) {
+    const { error } = await db().functions.invoke('notify', { body: { space: spaceId } });
+    if (error) throw error;
+  },
+
   async members(spaceId: string): Promise<Member[]> {
     const { data, error } = await db().from('space_members').select('user_id, read_seq, joined_at').eq('space_id', spaceId);
     if (error) throw error;

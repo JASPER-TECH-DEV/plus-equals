@@ -125,6 +125,7 @@ export class SpaceSync {
         const sent = await api.pushEvents(pending);
         await eventStore.put(sent);
         bus.changed(this.spaceId);
+        if (pending.some((r) => !r.quiet)) api.notify(this.spaceId).catch(() => undefined);
       } finally {
         this.flushing = null;
       }

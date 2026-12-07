@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AlertsSection } from '@/features/notifications/AlertsSection';
 import { useOpenSpace } from '@/features/vault/session';
 import { useTheme } from '@/shared/theme';
 import { Header, IconButton } from '@/shared/ui';
@@ -25,6 +26,7 @@ export function SpaceSettingsScreen() {
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <LookSection />
           <PartnerSection />
+          <AlertsSection />
           <ChangeCodeSection />
           <DangerSection />
         </ScrollView>
