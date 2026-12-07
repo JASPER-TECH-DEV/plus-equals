@@ -40,7 +40,11 @@ export function useChat() {
     [emit, space.id],
   );
 
+  const edit = useCallback((message: Message, text: string) => emit({ t: 'msg.edit', id: message.id, text: text.trim() }), [emit]);
+
+  const react = useCallback((message: Message, emoji: string | null) => emit({ t: 'msg.react', id: message.id, emoji }), [emit]);
+
   const find = useCallback((id: string): Message | undefined => byId.get(id), [byId]);
 
-  return { messages: state.messages, ready, latestSeq, sendText, sendMedia, remove, find };
+  return { messages: state.messages, ready, latestSeq, sendText, sendMedia, edit, react, remove, find };
 }

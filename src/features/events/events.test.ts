@@ -60,6 +60,20 @@ describe('projection', () => {
     expect(state.messages.find((m) => m.id === 'm2')?.deleted).toBe(false);
   });
 
+  it('applies edits and reactions from the right person only', () => {
+    const state = project([
+      ev({ t: 'msg', id: 'm1', text: 'helo' }),
+      ev({ t: 'msg.edit', id: 'm1', text: 'hello' }),
+      ev({ t: 'msg.edit', id: 'm1', text: 'forged' }, false),
+      ev({ t: 'msg.react', id: 'm1', emoji: '❤️' }, false),
+      ev({ t: 'msg.react', id: 'm1', emoji: '😂' }),
+      ev({ t: 'msg.react', id: 'm1', emoji: null }),
+    ]);
+    const m = state.messages[0];
+    expect(m).toMatchObject({ text: 'hello', edited: true, reactions: { theirs: '❤️' } });
+    expect(m.reactions.mine).toBeUndefined();
+  });
+
   it('collapses repeated edits of one note in the activity log', () => {
     const state = project([
       ev({ t: 'note.put', id: 'n9', title: 'Plan', body: '1' }, false),

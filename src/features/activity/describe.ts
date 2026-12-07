@@ -17,6 +17,10 @@ export function describe(a: Activity): string {
       return 'sent a file';
     case 'message-deleted':
       return 'deleted a message';
+    case 'message-edited':
+      return 'edited a message';
+    case 'reacted':
+      return `reacted ${a.detail ?? ''}`.trim();
     case 'note-edited':
       return `edited the note ${quoted(a.detail)}`;
     case 'note-deleted':
@@ -39,6 +43,8 @@ export const ACTIVITY_ICONS: Record<Activity['type'], string> = {
   'voice-message': 'mic-outline',
   'file-message': 'attach-outline',
   'message-deleted': 'trash-outline',
+  'message-edited': 'create-outline',
+  reacted: 'heart-outline',
   'note-edited': 'create-outline',
   'note-deleted': 'trash-outline',
   'photo-added': 'images-outline',

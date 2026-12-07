@@ -10,6 +10,9 @@ export type Message = {
   kind?: 'photo' | 'voice' | 'file';
   replyTo?: string;
   deleted: boolean;
+  edited: boolean;
+  /** One reaction per person. */
+  reactions: { mine?: string; theirs?: string };
 };
 
 export type NoteItem = { id: string; title: string; body: string; updatedAt: number; editedByMe: boolean };
@@ -23,6 +26,8 @@ export type ActivityType =
   | 'voice-message'
   | 'file-message'
   | 'message-deleted'
+  | 'message-edited'
+  | 'reacted'
   | 'note-edited'
   | 'note-deleted'
   | 'photo-added'
@@ -76,6 +81,8 @@ export function project(events: SpaceEvent[]): SpaceState {
           kind: p.kind,
           replyTo: p.replyTo,
           deleted: false,
+          edited: false,
+          reactions: {},
         });
         log(e, p.kind === 'photo' ? 'photo-message' : p.kind === 'voice' ? 'voice-message' : p.kind === 'file' ? 'file-message' : 'message');
         break;
@@ -85,6 +92,23 @@ export function project(events: SpaceEvent[]): SpaceState {
         if (m && m.mine === e.mine) {
           messages.set(p.id, { ...m, deleted: true, text: undefined, media: undefined });
           log(e, 'message-deleted');
+        }
+        break;
+      }
+      case 'msg.edit': {
+        const m = messages.get(p.id);
+        if (m && m.mine === e.mine && !m.deleted && m.text !== undefined) {
+          messages.set(p.id, { ...m, text: p.text, edited: true });
+          log(e, 'message-edited');
+        }
+        break;
+      }
+      case 'msg.react': {
+        const m = messages.get(p.id);
+        if (m && !m.deleted) {
+          const side = e.mine ? 'mine' : 'theirs';
+          messages.set(p.id, { ...m, reactions: { ...m.reactions, [side]: p.emoji ?? undefined } });
+          if (p.emoji) log(e, 'reacted', p.emoji);
         }
         break;
       }

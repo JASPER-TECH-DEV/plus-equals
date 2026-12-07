@@ -1,16 +1,18 @@
+import { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@/shared/theme';
 
 export type SheetAction = { label: string; run: () => void; danger?: boolean };
 
-type Props = { visible: boolean; actions: SheetAction[]; onClose: () => void; title?: string };
+type Props = { visible: boolean; actions: SheetAction[]; onClose: () => void; title?: string; header?: ReactNode };
 
-export function ActionSheet({ visible, actions, onClose, title }: Props) {
+export function ActionSheet({ visible, actions, onClose, title, header }: Props) {
   const t = useTheme();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close">
         <View style={[styles.sheet, { backgroundColor: t.bg }]}>
+          {header}
           {title && <Text style={[styles.title, { color: t.mut, borderBottomColor: t.line }]}>{title}</Text>}
           {actions.map((action) => (
             <Pressable

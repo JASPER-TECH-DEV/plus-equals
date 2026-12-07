@@ -13,6 +13,9 @@ type Props = {
   partnerName: string;
   replyTo?: Message;
   onCancelReply: () => void;
+  /** The message being edited; its text fills the field. Remount with a new key when it changes. */
+  editing?: Message;
+  onCancelEdit?: () => void;
   onSend: (text: string) => void;
   /** Buttons shown when the text field is empty (attach, record). */
   actions?: ReactNode;
@@ -21,9 +24,9 @@ type Props = {
   onTyping?: (on: boolean) => void;
 };
 
-export function Composer({ accent, partnerName, replyTo, onCancelReply, onSend, actions, recording, onTyping }: Props) {
+export function Composer({ accent, partnerName, replyTo, onCancelReply, editing, onCancelEdit, onSend, actions, recording, onTyping }: Props) {
   const t = useTheme();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(editing?.text ?? '');
   const canSend = text.trim().length > 0;
 
   function send() {
@@ -35,7 +38,20 @@ export function Composer({ accent, partnerName, replyTo, onCancelReply, onSend, 
 
   return (
     <View style={[styles.wrap, { borderTopColor: t.line, backgroundColor: t.bg }]}>
-      {replyTo && (
+      {editing && (
+        <View style={[styles.reply, { borderLeftColor: accent, backgroundColor: t.card }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.replyName, { color: accent }]}>Editing message</Text>
+            <Text style={{ color: t.mut }} numberOfLines={1}>
+              {editing.text}
+            </Text>
+          </View>
+          <Pressable onPress={onCancelEdit} accessibilityRole="button" accessibilityLabel="Cancel editing" hitSlop={8}>
+            <Ionicons name="close" size={20} color={t.mut} />
+          </Pressable>
+        </View>
+      )}
+      {replyTo && !editing && (
         <View style={[styles.reply, { borderLeftColor: accent, backgroundColor: t.card }]}>
           <View style={{ flex: 1 }}>
             <Text style={[styles.replyName, { color: accent }]}>Replying to {replyTo.mine ? 'yourself' : partnerName}</Text>
@@ -70,7 +86,7 @@ export function Composer({ accent, partnerName, replyTo, onCancelReply, onSend, 
             }
           }}
         />
-        {canSend ? <IconButton name="send" label="Send" onPress={send} color={accent} /> : actions}
+        {canSend || editing ? <IconButton name={editing ? 'checkmark' : 'send'} label={editing ? 'Save' : 'Send'} onPress={send} color={accent} /> : actions}
       </View>
     </View>
   );

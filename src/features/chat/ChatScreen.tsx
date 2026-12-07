@@ -41,13 +41,14 @@ function buildRows(messages: Message[]): Row[] {
 
 export function ChatScreen() {
   const space = useOpenSpace();
-  const { messages, latestSeq, sendText, sendMedia, remove, find } = useChat();
+  const { messages, latestSeq, sendText, sendMedia, edit, react, remove, find } = useChat();
   const { partner, markRead, setTyping } = useSync();
   const t = useTheme();
   const { toast, show } = useToast();
   const { upload, busy } = useMediaUpload(show);
   const [selected, setSelected] = useState<Message | null>(null);
   const [replyTo, setReplyTo] = useState<Message | undefined>();
+  const [editing, setEditing] = useState<Message | undefined>();
   const [attaching, setAttaching] = useState(false);
   const [recording, setRecording] = useState(false);
   const [viewing, setViewing] = useState<MediaRef | null>(null);
@@ -132,13 +133,21 @@ export function ChatScreen() {
         }
       />
       <Composer
+        key={editing?.id ?? 'new'}
         accent={accent}
         partnerName={partnerName}
         replyTo={replyTo}
         recording={recording}
         onTyping={setTyping}
         onCancelReply={() => setReplyTo(undefined)}
+        editing={editing}
+        onCancelEdit={() => setEditing(undefined)}
         onSend={(text) => {
+          if (editing) {
+            if (text.trim() !== editing.text) edit(editing, text);
+            setEditing(undefined);
+            return;
+          }
           sendText(text, replyTo?.id);
           setReplyTo(undefined);
         }}
@@ -151,6 +160,8 @@ export function ChatScreen() {
         message={selected}
         onClose={() => setSelected(null)}
         onReply={setReplyTo}
+        onReact={react}
+        onEdit={setEditing}
         onCopy={(m) => m.text && Clipboard.setStringAsync(m.text)}
         onDelete={remove}
       />

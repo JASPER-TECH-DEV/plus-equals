@@ -13,6 +13,8 @@ export type MediaRef = {
 export type Payload =
   | { t: 'msg'; id: string; text?: string; media?: MediaRef; kind?: 'photo' | 'voice' | 'file'; replyTo?: string }
   | { t: 'msg.del'; id: string }
+  | { t: 'msg.edit'; id: string; text: string }
+  | { t: 'msg.react'; id: string; emoji: string | null }
   | { t: 'note.put'; id: string; title: string; body: string }
   | { t: 'note.del'; id: string }
   | { t: 'photo.add'; id: string; media: MediaRef; caption?: string }
