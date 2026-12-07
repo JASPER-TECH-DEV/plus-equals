@@ -140,7 +140,9 @@ to EAS, and set the EAS project id in `app.json`. Without it the app works and
 alerts stay hidden in settings.
 
 A local build also works: `npx expo prebuild -p android`, then
-`cd android && ./gradlew assembleRelease`.
+`cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a`.
+On Windows, native builds hit the 260-character path limit from a deep
+folder: enable long paths, or build from a short drive (`subst P: <repo>`).
 
 ## License
 
