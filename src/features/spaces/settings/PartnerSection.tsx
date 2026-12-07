@@ -44,10 +44,10 @@ export function PartnerSection() {
         {error
           ? 'Could not remove your partner. Check the connection and try again.'
           : partner
-            ? `${name} is connected. Messages, notes, photos and files sync between your two phones.`
+            ? `${name} is connected. Messages, notes, photos and files sync between your two phones. If ${name} changes phones, remove them here and invite them again: everything comes back.`
             : state === 'offline'
               ? 'Offline. Sharing needs a connection.'
-              : 'Nobody else is in this space yet. Invite one person by showing them a QR code. If your partner changed phones, invite them again: everything comes back.'}
+              : 'Nobody else is in this space yet. Invite one person by showing them a QR code.'}
       </Text>
       <View style={section.row}>
         {partner ? (
