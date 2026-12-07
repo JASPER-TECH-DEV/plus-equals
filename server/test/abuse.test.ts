@@ -78,3 +78,26 @@ describe('limits', () => {
     }
   });
 });
+
+describe('browsers', () => {
+  it('lets only the listed web origins call the API', async () => {
+    const env = await setup();
+    try {
+      const preflight = (origin: string) =>
+        env.app.inject({
+          method: 'OPTIONS',
+          url: '/v1/unread',
+          headers: { origin, 'access-control-request-method': 'GET', 'access-control-request-headers': 'authorization' },
+        });
+
+      const allowed = await preflight('https://calc.example');
+      assert.equal(allowed.headers['access-control-allow-origin'], 'https://calc.example');
+      assert.match(String(allowed.headers['access-control-allow-headers']), /authorization/i);
+
+      const other = await preflight('https://evil.example');
+      assert.equal(other.headers['access-control-allow-origin'], undefined);
+    } finally {
+      await env.close();
+    }
+  });
+});

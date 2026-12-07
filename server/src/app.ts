@@ -1,3 +1,4 @@
+import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import websocket from '@fastify/websocket';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
@@ -18,7 +19,7 @@ declare module 'fastify' {
 
 export type Deps = {
   db: Db;
-  config: Pick<Config, 'jwtSecret' | 'trustProxy' | 'readOnly' | 'movedTo'>;
+  config: Pick<Config, 'jwtSecret' | 'trustProxy' | 'allowedOrigins' | 'readOnly' | 'movedTo'>;
   blobs: Blobs;
   sender: PushSender;
   logger?: boolean;
@@ -57,6 +58,13 @@ export async function buildApp(deps: Deps) {
     return header?.startsWith('Bearer ') ? sessions.verify(header.slice(7)) : null;
   };
 
+  // The phone app sends no Origin header; browsers only get through from the listed origins.
+  await app.register(cors, {
+    origin: config.allowedOrigins,
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Authorization', 'Content-Type'],
+    maxAge: 86400,
+  });
   await app.register(rateLimit, {
     max: deps.rateLimit ?? 600,
     timeWindow: '1 minute',

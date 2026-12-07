@@ -47,7 +47,7 @@ export async function setup(options: Partial<Pick<Deps, 'rateLimit'>> & { readOn
     db,
     blobs: new Blobs(blobDir, options.minFreeBytes ?? 0),
     sender,
-    config: { jwtSecret: JWT_SECRET, trustProxy: false, readOnly: options.readOnly ?? false, movedTo: null },
+    config: { jwtSecret: JWT_SECRET, trustProxy: false, allowedOrigins: ['https://calc.example'], readOnly: options.readOnly ?? false, movedTo: null },
     rateLimit: options.rateLimit,
   });
   await app.ready();

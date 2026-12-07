@@ -5,6 +5,8 @@ export type Config = {
   jwtSecret: string;
   blobDir: string;
   trustProxy: boolean;
+  /** Web origins allowed to call the API from a browser, such as the PWA's. */
+  allowedOrigins: string[];
   /** Refuse every write: used while copying data to a new backend. */
   readOnly: boolean;
   /** When set, apps are told to move to this Supabase project. */
@@ -30,6 +32,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     jwtSecret,
     blobDir: env.BLOB_DIR ?? './data/blobs',
     trustProxy: env.TRUST_PROXY !== 'false',
+    allowedOrigins: (env.ALLOWED_ORIGINS ?? '')
+      .split(',')
+      .map((o) => o.trim().replace(/\/+$/, ''))
+      .filter(Boolean),
     readOnly: env.READ_ONLY === 'true',
     movedTo:
       env.MOVED_TO_SUPABASE_URL && env.MOVED_TO_SUPABASE_ANON_KEY
