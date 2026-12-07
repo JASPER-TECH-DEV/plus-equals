@@ -58,8 +58,8 @@ function KeyButton({ k, label, size, active, onPress, onLongPress }: KeyProps) {
   const isOp = OPERATORS.includes(k);
   const isFn = FUNCTIONS.includes(k);
   const wide = k === '0';
-  const background = active ? '#fff' : isOp ? ORANGE : isFn ? '#a5a5a5' : '#333335';
-  const color = active ? ORANGE : isFn ? '#000' : '#fff';
+  const background = active ? '#fff' : isOp ? ORANGE : isFn ? '#5c5c5f' : '#333335';
+  const color = active ? ORANGE : '#fff';
   const fontSize = size * (isOp ? 0.46 : isFn ? 0.34 : 0.4);
 
   return (
