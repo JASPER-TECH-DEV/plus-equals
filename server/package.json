@@ -1,0 +1,31 @@
+{
+  "name": "plus-equals-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "migrate": "node src/migrate.ts",
+    "test": "node --test --test-concurrency=1 \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/websocket": "^11.3.8",
+    "bcryptjs": "^3.0.3",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/web-push": "^3.6.4",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2"
+  }
+}

@@ -49,3 +49,7 @@ yarn-error.*
 supabase/.branches
 supabase/.temp
 supabase/functions/.env
+
+# server data and settings
+server/.env
+server/data/
