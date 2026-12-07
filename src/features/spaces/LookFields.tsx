@@ -20,6 +20,7 @@ export function LookFields({ name, accent, onName, onAccent, onSubmit }: Props) 
         value={name}
         onChangeText={onName}
         placeholder="Sara"
+        accessibilityLabel="Name"
         placeholderTextColor={t.mut}
         maxLength={30}
         returnKeyType="done"

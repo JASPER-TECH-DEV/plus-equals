@@ -29,6 +29,7 @@ export function LookSection() {
         onBlur={() => save({ name })}
         onSubmitEditing={() => save({ name })}
         maxLength={30}
+        accessibilityLabel="Name"
         style={[section.input, { color: t.ink, backgroundColor: t.card, borderColor: t.line }]}
       />
       <Text style={[section.label, { color: t.ink, marginTop: 18 }]}>Colour</Text>
