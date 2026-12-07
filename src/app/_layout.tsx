@@ -2,6 +2,9 @@ import { Stack } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AutoLock } from '@/features/vault/AutoLock';
 import { SessionProvider } from '@/features/vault/session';
+import { registerServiceWorker } from '@/shared/pwa';
+
+registerServiceWorker();
 
 export default function RootLayout() {
   return (
