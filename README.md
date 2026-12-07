@@ -142,8 +142,7 @@ alerts stay hidden in settings.
 A local build also works: `npx expo prebuild -p android`, then
 `cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a`.
 On Windows, native builds hit the 260-character path limit from a deep
-folder: enable long paths, or map the repo's parent folder to a short drive
-(`subst Q: <parent>`) and build from `Q:/plus-equals/android`.
+folder: enable long paths, or build from a copy at a short path such as `C:\pe`.
 
 ## License
 
