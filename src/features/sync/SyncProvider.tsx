@@ -4,6 +4,8 @@ import { SpaceSync, SyncStatus } from './SpaceSync';
 
 type Sync = SyncStatus & {
   partner: { userId: string; readSeq: number } | null;
+  /** How far this device has read, by server sequence. */
+  readSeq: number;
   markRead: (seq: number) => void;
   engine: SpaceSync;
 };
@@ -23,9 +25,11 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Sync>(() => {
     const partner = status.members.find((m) => m.userId !== status.me) ?? null;
+    const mine = status.members.find((m) => m.userId === status.me);
     return {
       ...status,
       partner,
+      readSeq: mine?.readSeq ?? 0,
       engine,
       markRead: (seq) => {
         engine.markRead(seq).catch(() => undefined);

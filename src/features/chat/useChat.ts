@@ -8,6 +8,12 @@ import { newId } from '@/features/vault/vault';
 
 export type OutgoingMedia = { media: MediaRef; kind: 'photo' | 'voice' | 'file' };
 
+/** Partner messages this device has not read yet. */
+export function useUnreadMessages(readSeq: number): number {
+  const { state } = useSpaceData();
+  return useMemo(() => state.messages.filter((m) => !m.mine && !m.deleted && (m.seq ?? 0) > readSeq).length, [state.messages, readSeq]);
+}
+
 export function useChat() {
   const { state, events, emit, ready } = useSpaceData();
   const space = useOpenSpace();

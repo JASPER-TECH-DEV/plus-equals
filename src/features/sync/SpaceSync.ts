@@ -148,9 +148,10 @@ export class SpaceSync {
   }
 
   async markRead(seq: number) {
-    const mine = this.status.members.find((m) => m.userId === this.status.me);
+    const { me, members } = this.status;
+    const mine = members.find((m) => m.userId === me);
     if (!mine || mine.readSeq >= seq) return;
-    mine.readSeq = seq;
+    this.set({ members: members.map((m) => (m === mine ? { ...m, readSeq: seq } : m)) });
     await api.markRead(this.spaceId, seq);
   }
 }

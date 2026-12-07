@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useUnreadMessages } from '@/features/chat/useChat';
+import { useSync } from '@/features/sync/SyncProvider';
 import { useOpenSpace } from '@/features/vault/session';
 import { useTheme } from '@/shared/theme';
 import type { IconName } from '@/shared/ui';
@@ -19,6 +21,9 @@ export const SPACE_TABS: TabSpec[] = [
 export function SpaceTabs() {
   const space = useOpenSpace();
   const t = useTheme();
+  const { readSeq, members } = useSync();
+  const unread = useUnreadMessages(readSeq);
+  const badges: Record<string, number | undefined> = { chat: members.length && unread ? unread : undefined };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={['top', 'left', 'right']}>
@@ -40,6 +45,8 @@ export function SpaceTabs() {
             name={tab.name}
             options={{
               title: tab.title,
+              tabBarBadge: badges[tab.name],
+              tabBarBadgeStyle: { backgroundColor: space.meta.accent },
               tabBarIcon: ({ color, size }) => <Ionicons name={tab.icon} color={String(color)} size={size} />,
             }}
           />
