@@ -82,11 +82,24 @@ can't fill a disk other sites share. Check use with
 
 ## Backups
 
-Back up both together; one without the other is no use:
+`deploy/backup.sh` saves the database and the uploaded files together every
+night and keeps a week of them in `/var/backups/plus-equals`. Files are
+snapshotted with hard links, so unchanged ones take no extra space.
 
 ```sh
-pg_dump -Fc plus_equals > plus_equals.dump
-tar czf blobs.tgz -C /opt/plus-equals/server/data blobs
+sudo chmod 700 /opt/plus-equals/server/deploy/backup.sh
+echo '20 3 * * * root /opt/plus-equals/server/deploy/backup.sh' | sudo tee /etc/cron.d/plus-equals-backup
 ```
 
-Everything in them is already encrypted on the phones.
+To restore, stop the service, then:
+
+```sh
+sudo -u postgres pg_restore --clean --if-exists -d plus_equals /var/backups/plus-equals/db/<day>.dump
+sudo rsync -a --delete /var/backups/plus-equals/blobs/<day>/ /opt/plus-equals/server/data/blobs/
+sudo chown -R plus-equals:plus-equals /opt/plus-equals/server/data
+```
+
+The backups sit on the same disk as the server: they cover mistakes and a
+broken database, not a lost machine. Copy `/var/backups/plus-equals` somewhere
+else too if that matters. Everything in them is already encrypted on the
+phones.
