@@ -135,30 +135,54 @@
   if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const type = async (text, ms) => {
-    for (const ch of text) {
-      el.textContent += ch;
-      await wait(ms);
-    }
+  const nextFrame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // A little unevenness reads as a person typing rather than a machine.
+  const human = (ms) => ms * (0.8 + Math.random() * 0.4);
+
+  const letter = (ch) => {
+    const span = document.createElement('span');
+    span.className = 'ch';
+    span.textContent = ch;
+    el.append(span);
+    return span;
   };
-  const erase = async (keep, ms) => {
-    while (el.textContent.length > keep) {
-      el.textContent = el.textContent.slice(0, -1);
+
+  const type = async (text, ms) => {
+    el.classList.add('busy');
+    for (const ch of text) {
+      const span = letter(ch);
+      await nextFrame();
+      span.classList.add('in');
+      await wait(human(ms));
+    }
+    el.classList.remove('busy');
+  };
+
+  const erase = async (spans, ms) => {
+    el.classList.add('busy');
+    for (const span of spans.reverse()) {
+      span.classList.add('out');
       await wait(ms);
     }
+    await wait(380);
+    spans.forEach((span) => span.remove());
+    el.classList.remove('busy');
   };
 
   (async () => {
     el.textContent = '';
     el.classList.add('caret');
-    await wait(700);
-    await type('Mmmm', 220);
-    await type('…', 260);
-    await wait(900);
-    await erase(1, 70);
-    await wait(250);
-    await type('ostly.', 85);
-    await wait(1600);
+    await wait(600);
+    await type('M', 260);
+    await type('mmm', 240);
+    await type('…', 200);
+    await wait(1000);
+    await erase([...el.querySelectorAll('.ch')].slice(1), 70);
+    await wait(120);
+    await type('ostly.', 70);
+    await wait(1800);
     el.classList.remove('caret');
+    await wait(400);
+    el.textContent = 'Mostly.';
   })();
 })();
