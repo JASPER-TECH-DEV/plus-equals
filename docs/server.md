@@ -1,0 +1,83 @@
+# Running the sync server
+
+The server in `server/` is a small Node app: one process, one Postgres
+database and a folder of encrypted files. Phones only ever send it sealed
+bytes and random ids.
+
+## On the VPS
+
+You need Node 22.18 or newer, Postgres, and nginx.
+
+1. **Database.** Give the server its own role and database, so it can't touch
+   any other site's data:
+
+   ```sh
+   sudo -u postgres psql -c "create role plus_equals login password '...';"
+   sudo -u postgres psql -c "create database plus_equals owner plus_equals;"
+   ```
+
+2. **User and code.**
+
+   ```sh
+   sudo useradd --system --home /opt/plus-equals --shell /usr/sbin/nologin plus-equals
+   sudo git clone https://github.com/JASPER-TECH-DEV/plus-equals.git /opt/plus-equals
+   cd /opt/plus-equals/server
+   sudo npm ci --omit=dev
+   sudo mkdir -p data/blobs
+   sudo cp .env.example .env    # then fill it in
+   sudo chown -R plus-equals:plus-equals /opt/plus-equals/server/data /opt/plus-equals/server/.env
+   sudo chmod 600 .env
+   ```
+
+   `JWT_SECRET` must be long and random (`openssl rand -base64 48`). If it
+   changes, every phone just signs in again.
+
+3. **Service.**
+
+   ```sh
+   sudo cp deploy/plus-equals.service /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now plus-equals
+   journalctl -u plus-equals -f
+   ```
+
+   Database tables are created on start.
+
+4. **nginx and HTTPS.** Point a subdomain at the VPS, then:
+
+   ```sh
+   sudo cp deploy/nginx.conf /etc/nginx/sites-available/plus-equals
+   # edit server_name
+   sudo ln -s /etc/nginx/sites-available/plus-equals /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
+   sudo certbot --nginx -d sync.example.com
+   ```
+
+   Check it with `curl https://sync.example.com/up`.
+
+5. **The app.** Set `EXPO_PUBLIC_SYNC_URL=https://sync.example.com` and build.
+
+## Updating
+
+```sh
+cd /opt/plus-equals && sudo git pull
+cd server && sudo npm ci --omit=dev
+sudo systemctl restart plus-equals
+```
+
+## Disk
+
+The server refuses uploads when less than 512 MB would be left free, so it
+can't fill a disk other sites share. Check use with
+`du -sh /opt/plus-equals/server/data`.
+
+## Backups
+
+Back up both together; one without the other is no use:
+
+```sh
+pg_dump -Fc plus_equals > plus_equals.dump
+tar czf blobs.tgz -C /opt/plus-equals/server/data blobs
+```
+
+Everything in them is already encrypted on the phones.
