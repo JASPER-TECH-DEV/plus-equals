@@ -11,7 +11,9 @@ type TabSpec = { name: string; title: string; icon: IconName };
 
 export const SPACE_TABS: TabSpec[] = [
   { name: 'chat', title: 'Chat', icon: 'chatbubbles-outline' },
+  { name: 'gallery', title: 'Gallery', icon: 'images-outline' },
   { name: 'notes', title: 'Notes', icon: 'document-text-outline' },
+  { name: 'files', title: 'Files', icon: 'folder-outline' },
 ];
 
 export function SpaceTabs() {
