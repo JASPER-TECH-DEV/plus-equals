@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Plus Equals: a calculator with a room for two</title>
+  <meta name="description" content="On the outside, a calculator. Type your code and press = to open a private, encrypted space shared by exactly two people: chat, notes, photos and files.">
+  <meta name="theme-color" content="#0e0e10">
+  <meta property="og:title" content="Plus Equals">
+  <meta property="og:description" content="A calculator on the outside. A private room for two on the inside.">
+  <meta property="og:image" content="/og.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip" href="#inside">Skip the calculator</a>
+
+  <header class="top">
+    <span class="mark" aria-hidden="true"><img src="/icon-192.png" alt="" width="28" height="28"></span>
+    <span class="name">Plus Equals</span>
+    <nav>
+      <a href="#inside">Inside</a>
+      <a href="#private">Privacy</a>
+      <a href="#get">Get it</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker">Calculator</p>
+        <h1 id="hero-title">It adds up.<br><span class="soft">Mostly.</span></h1>
+        <p class="lede">This is a working calculator. It's also the front door to a private space for two people.</p>
+        <p class="hint">Try it: type <kbd>1234</kbd> then <kbd>=</kbd></p>
+      </div>
+
+      <div class="calc" id="calc" role="application" aria-label="Calculator">
+        <div class="display" aria-live="polite">
+          <div class="expr" id="expr"></div>
+          <div class="value" id="value">0</div>
+        </div>
+        <div class="keys">
+          <button data-k="C" class="fn">C</button>
+          <button data-k="±" class="fn" aria-label="Plus or minus">±</button>
+          <button data-k="%" class="fn">%</button>
+          <button data-k="÷" class="op" aria-label="Divide">÷</button>
+          <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+          <button data-k="×" class="op" aria-label="Multiply">×</button>
+          <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+          <button data-k="−" class="op" aria-label="Minus">−</button>
+          <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+          <button data-k="+" class="op lit" aria-label="Plus">+</button>
+          <button data-k="0" class="zero">0</button><button data-k=".">.</button>
+          <button data-k="=" class="op lit" aria-label="Equals">=</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="equation" id="inside" aria-labelledby="eq-title">
+      <h2 id="eq-title" class="eq">
+        <span>Me</span> <i>+</i> <span>You</span> <i>=</i>
+        <span class="answer" id="answer">us</span>
+      </h2>
+      <p class="eq-note">A calculator on the outside. A room only the two of you can open on the inside.</p>
+    </section>
+
+    <section class="tape" aria-labelledby="how-title">
+      <h2 id="how-title" class="label">How it works</h2>
+      <ol class="receipt">
+        <li><span class="n">01</span><span class="what">Pick a code</span><span class="dots"></span><span class="res">4 to 12 digits you'll remember</span></li>
+        <li><span class="n">02</span><span class="what">Type it, hold =</span><span class="dots"></span><span class="res">your space is made</span></li>
+        <li><span class="n">03</span><span class="what">Invite one person</span><span class="dots"></span><span class="res">they scan a code, once</span></li>
+        <li><span class="n">04</span><span class="what">Type it, press =</span><span class="dots"></span><span class="res">it opens, any time</span></li>
+        <li><span class="n">05</span><span class="what">Leave the app</span><span class="dots"></span><span class="res">it locks, back to a calculator</span></li>
+        <li class="total"><span class="n">=</span><span class="what">Total</span><span class="dots"></span><span class="res">one room, two keys</span></li>
+      </ol>
+    </section>
+
+    <section class="rooms" aria-labelledby="rooms-title">
+      <h2 id="rooms-title" class="label">What's in the room</h2>
+      <div class="rooms-grid">
+        <div class="phone" aria-hidden="true">
+          <div class="screen">
+            <div class="bar"><span>Space</span><span class="dot"></span></div>
+            <div class="msg them">did you see the plan?</div>
+            <div class="msg me">saved it to notes</div>
+            <div class="msg them photo"></div>
+            <div class="msg me">perfect. same time tomorrow</div>
+            <div class="typing"><span></span><span></span><span></span></div>
+            <div class="tabs"><b>Chat</b><span>Notes</span><span>Gallery</span><span>Files</span></div>
+          </div>
+        </div>
+        <dl class="list">
+          <div><dt>Chat</dt><dd>Replies, voice notes up to five minutes, photos and files. Sent and seen ticks. Delete for both.</dd></div>
+          <div><dt>Notes</dt><dd>Shared notes that save as you type.</dd></div>
+          <div><dt>Gallery</dt><dd>Every photo you've shared, in one place.</dd></div>
+          <div><dt>Files</dt><dd>Documents up to 25 MB.</dd></div>
+          <div><dt>Activity</dt><dd>What the other person did and when, so nothing happens behind your back.</dd></div>
+        </dl>
+      </div>
+      <p class="for">Made for two: couples, best friends, co-founders, a parent and a grown-up kid.</p>
+    </section>
+
+    <section class="private" id="private" aria-labelledby="private-title">
+      <h2 id="private-title"><span class="soft">Built so even we</span><br>can't read it.</h2>
+      <div class="cols">
+        <ul class="facts">
+          <li><b>Locked on your phone.</b> Everything is encrypted before it leaves the device (XChaCha20-Poly1305). The server stores sealed bytes it has no key for.</li>
+          <li><b>No phone number, no email.</b> Your account is a random id. The server knows two ids share a space, and nothing else.</li>
+          <li><b>Quiet alerts.</b> A new message shows up as "Calculation complete". No names, no text, no hint.</li>
+          <li><b>Locks itself.</b> When you switch apps, after five minutes idle, or when the phone is laid face down. On Android, screenshots are blocked inside.</li>
+          <li><b>Removing someone is final.</b> Their access ends and new keys take over, so their old ones open nothing new.</li>
+        </ul>
+        <aside class="honest">
+          <h3>What it won't do</h3>
+          <p>It hides your space from a glance, not from someone who already knows what to look for.</p>
+          <p>The encryption uses well-known, reviewed building blocks, but the app itself hasn't had an independent audit yet.</p>
+          <p>Forget your code and the space is gone. There's no reset, by design.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="open" aria-labelledby="open-title">
+      <p class="label">Open source</p>
+      <h2 id="open-title">Don't trust us. Read it.</h2>
+      <p>Every line of the app and the server is public. Check how your messages are sealed, or run your own server.</p>
+      <a class="link" href="https://github.com/JASPER-TECH-DEV/plus-equals">github.com/JASPER-TECH-DEV/plus-equals</a>
+    </section>
+
+    <section class="get" id="get" aria-labelledby="get-title">
+      <h2 id="get-title">Get the calculator.</h2>
+      <div class="buttons">
+        <a class="btn primary" href="/calculator.apk" download>Download for Android</a>
+        <span class="btn ghost" aria-disabled="true">iPhone: web version soon</span>
+      </div>
+      <p class="small">Free. It shows up on your phone as "Calculator".</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Plus Equals</span>
+    <span>This page loads nothing from anyone else: no fonts, no trackers, no cookies.</span>
+    <a href="https://nebras.space">Made by Nebras</a>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

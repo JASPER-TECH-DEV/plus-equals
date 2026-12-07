@@ -53,3 +53,4 @@ supabase/functions/.env
 # server data and settings
 server/.env
 server/data/
+dist-apk/
