@@ -1,38 +1,95 @@
 {
   "expo": {
-    "name": "Plus Equals",
+    "name": "Calculator",
     "slug": "plus-equals",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "tn.jaspertech.plusequals"
     },
     "android": {
+      "package": "tn.jaspertech.plusequals",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#17171A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "allowBackup": false,
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "Calculator",
+      "shortName": "Calculator",
+      "backgroundColor": "#000000",
+      "themeColor": "#000000"
     },
     "plugins": [
       "expo-router",
       "expo-status-bar",
       "expo-secure-store",
       "expo-sqlite",
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow Calculator to record voice messages."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Calculator to scan QR codes and take photos.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Calculator to share photos you choose.",
+          "cameraPermission": "Allow Calculator to take photos."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#FF9F0A",
+          "defaultChannel": "calc"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#000000"
+        }
+      ],
       "expo-sharing",
-      "expo-image"
+      "expo-image",
+      "expo-font",
+      "expo-asset"
     ],
     "scheme": "plusequals",
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "backgroundColor": "#000000"
   }
 }
