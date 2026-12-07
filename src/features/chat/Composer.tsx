@@ -16,9 +16,11 @@ type Props = {
   onSend: (text: string) => void;
   /** Buttons shown when the text field is empty (attach, record). */
   actions?: ReactNode;
+  /** Hides the text field while a voice message is being recorded. */
+  recording?: boolean;
 };
 
-export function Composer({ accent, partnerName, replyTo, onCancelReply, onSend, actions }: Props) {
+export function Composer({ accent, partnerName, replyTo, onCancelReply, onSend, actions, recording }: Props) {
   const t = useTheme();
   const [text, setText] = useState('');
   const canSend = text.trim().length > 0;
@@ -47,12 +49,13 @@ export function Composer({ accent, partnerName, replyTo, onCancelReply, onSend, 
       <View style={styles.row}>
         <TextInput
           value={text}
+          editable={!recording}
           onChangeText={setText}
           placeholder="Message"
           placeholderTextColor={t.mut}
           multiline
           maxLength={MAX_LENGTH}
-          style={[styles.input, { color: t.ink, backgroundColor: t.card }]}
+          style={[styles.input, { color: t.ink, backgroundColor: t.card }, recording && styles.hidden]}
           accessibilityLabel="Message"
           onKeyPress={(e) => {
             const native = e.nativeEvent as { key: string; shiftKey?: boolean };
@@ -74,4 +77,5 @@ const styles = StyleSheet.create({
   input: { flex: 1, minHeight: 42, maxHeight: 140, borderRadius: 21, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, fontSize: 16 },
   reply: { flexDirection: 'row', alignItems: 'center', gap: 8, borderLeftWidth: 3, borderRadius: 8, padding: 8 },
   replyName: { fontSize: 13, fontWeight: '700' },
+  hidden: { display: 'none' },
 });
