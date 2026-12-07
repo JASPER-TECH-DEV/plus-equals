@@ -47,7 +47,14 @@ npm run typecheck
 npm run lint
 npm test
 npm run test:backend           # needs the local Supabase stack
+cd server && npm test          # own server, no database needed
 ```
+
+To try the app against the own server without Postgres, run
+`npm run serve:test` in `server/` and set
+`EXPO_PUBLIC_SYNC_URL=http://<your computer's IP>:8799`. Then
+`SYNC_TEST_URL=http://127.0.0.1:8799 npx jest own.test` checks the app's
+client against it.
 
 ### Project layout
 
@@ -58,13 +65,15 @@ src/
     calculator/        keypad, display and pure calculator logic
     vault/             codes, device secret, local keys, locking
     events/            encrypted event log, local stores, projection
-    sync/              Supabase client, sync engine, unread indicator
+    sync/              sync engine, unread indicator, presence
+      backend/         one interface, two servers: own server and Supabase
     pairing/           QR invites
     chat/ gallery/ notes/ files/ activity/
     media/             per-file encryption, local blob cache, players and pickers
     notifications/     push subscription for web and Android
     spaces/            create screen, header, tabs, settings
   shared/              crypto, bytes, storage, theme, time, UI kit
+server/                small self-hosted sync server (Node, Postgres, files on disk)
 supabase/
   migrations/          schema, row level security, storage and push tables
   functions/notify/    sends the calculator-style ping
@@ -97,12 +106,20 @@ ciphertext, sequence numbers and two anonymous account ids per space.
   the keys from memory. Screenshots are blocked inside spaces on Android.
 - **Notifications** never contain content, names or space ids; bursts are
   throttled to one ping per 30 seconds.
-- **Row level security**: members only see their own spaces; invites, joins
-  and removals go through checked functions. See `supabase/tests`.
+- **Access rules**: members only see their own spaces; invites, joins and
+  removals go through checked functions. Both servers enforce the same rules
+  and are tested for them: `supabase/tests` and `server/test`.
 
 ## Deploying
 
 ### Backend
+
+The app works with either server. The own server is lighter and runs on a
+small VPS: see [docs/server.md](docs/server.md). Its data can later move to
+Supabase without anyone noticing: see
+[docs/moving-to-supabase.md](docs/moving-to-supabase.md).
+
+For Supabase:
 
 1. Create a Supabase project and link it: `npx supabase link --project-ref <ref>`.
 2. In *Authentication › Sign In / Providers*, enable **Anonymous sign-ins**.
