@@ -121,23 +121,9 @@
   }
 })();
 
-// Header: a menu on phones, and a hairline once the page has scrolled.
+// Header: a hairline once the page has scrolled.
 (() => {
   const top = document.querySelector('.top');
-  const menu = document.getElementById('menu');
-  const burger = top.querySelector('.burger');
-
-  const setOpen = (open) => {
-    menu.classList.toggle('open', open);
-    burger.setAttribute('aria-expanded', String(open));
-    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  };
-
-  burger.addEventListener('click', () => setOpen(burger.getAttribute('aria-expanded') !== 'true'));
-  menu.addEventListener('click', (e) => e.target.closest('a') && setOpen(false));
-  document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
-  document.addEventListener('click', (e) => !top.contains(e.target) && setOpen(false));
-
   const onScroll = () => top.classList.toggle('scrolled', window.scrollY > 8);
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
