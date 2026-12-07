@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 const SHOW_MS = 3500;
 
-/** A short message that fades away on its own. Render `toast` near the bottom of the screen. */
+/** A short message that hides itself after a few seconds. Render `toast` last in the screen. */
 export function useToast() {
   const [message, setMessage] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);

@@ -53,7 +53,6 @@ export function useSession(): Session {
   return ctx;
 }
 
-/** For screens that only render while a space is open. */
 export function useOpenSpace(): Unlocked {
   const { space } = useSession();
   if (!space) throw new Error('No open space');

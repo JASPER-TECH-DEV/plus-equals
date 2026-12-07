@@ -7,7 +7,6 @@ type Action = { label: string; icon: IconName; onPress: () => void; busy?: boole
 
 type Props = { title: string; color: string; action?: Action };
 
-/** Large title at the top of a space tab, with an optional pill button. */
 export function TabTitle({ title, color, action }: Props) {
   const t = useTheme();
   return (
