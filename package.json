@@ -54,7 +54,10 @@
     "web": "expo start --web",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test:backend": "node --test supabase/tests/rls.test.mjs",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset"
   },
   "private": true,
   "jest": {
@@ -64,6 +67,10 @@
     ],
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"
-    }
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/supabase/"
+    ]
   }
 }
