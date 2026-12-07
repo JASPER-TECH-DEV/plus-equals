@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useOpenSpace } from '@/features/vault/session';
-import type { Note } from '@/features/vault/types';
+import type { NoteItem } from '@/features/events/projection';
 import { useTheme } from '@/shared/theme';
 import { formatWhen } from '@/shared/time';
 import { useNotes } from './useNotes';
@@ -47,7 +47,7 @@ export function NotesScreen() {
   );
 }
 
-function NoteRow({ note, onPress }: { note: Note; onPress: () => void }) {
+function NoteRow({ note, onPress }: { note: NoteItem; onPress: () => void }) {
   const t = useTheme();
   const preview = note.body.split('\n').filter(Boolean).slice(0, 3).join(', ');
   return (

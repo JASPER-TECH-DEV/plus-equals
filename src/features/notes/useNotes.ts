@@ -1,25 +1,14 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { useOpenSpace } from '@/features/vault/session';
-import type { Note } from '@/features/vault/types';
-import { deleteNote, listNotes, saveNote } from '@/features/vault/vault';
+import { useCallback } from 'react';
+import type { NoteItem } from '@/features/events/projection';
+import { useSpaceData } from '@/features/events/SpaceDataProvider';
+
+export type NoteDraft = Pick<NoteItem, 'id' | 'title' | 'body'>;
 
 export function useNotes() {
-  const space = useOpenSpace();
-  const [notes, setNotes] = useState<Note[] | null>(null);
+  const { state, ready, emit } = useSpaceData();
 
-  useFocusEffect(
-    useCallback(() => {
-      let alive = true;
-      listNotes(space).then((n) => alive && setNotes(n));
-      return () => {
-        alive = false;
-      };
-    }, [space]),
-  );
+  const save = useCallback((note: NoteDraft) => emit({ t: 'note.put', id: note.id, title: note.title, body: note.body }), [emit]);
+  const remove = useCallback((id: string) => emit({ t: 'note.del', id }), [emit]);
 
-  const save = useCallback((note: Note) => saveNote(space, note), [space]);
-  const remove = useCallback((id: string) => deleteNote(space, id), [space]);
-
-  return { notes, save, remove };
+  return { notes: ready ? state.notes : null, save, remove };
 }

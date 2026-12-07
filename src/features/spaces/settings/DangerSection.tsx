@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import { eventStore } from '@/features/events/store';
 import { useOpenSpace, useSession } from '@/features/vault/session';
 import { deleteSpace } from '@/features/vault/vault';
 import { useTheme } from '@/shared/theme';
@@ -15,6 +16,7 @@ export function DangerSection() {
   async function onDelete() {
     if (!armed) return setArmed(true);
     await deleteSpace(space.id);
+    await eventStore.clear(space.id);
     lock();
   }
 

@@ -2,7 +2,7 @@ import * as ExpoCrypto from 'expo-crypto';
 import { fromBase64, toBase64, toHex } from '@/shared/bytes';
 import { DEFAULT_KDF, deriveCodeKeys, KdfParams, newKey, open, openBytes, randomBytes, seal, sealBytes } from '@/shared/crypto';
 import { store } from '@/shared/storage/store';
-import type { Keyring, Note, SpaceMeta, Unlocked } from './types';
+import type { Keyring, SpaceMeta, Unlocked } from './types';
 
 type SpaceRecord = {
   id: string;
@@ -20,14 +20,12 @@ const K = {
   secret: 'pe_device_secret_v2',
   kdf: 'pe:v2:kdf',
   spaces: 'pe:v2:spaces',
-  notes: (spaceId: string) => `pe:v2:notes:${spaceId}`,
 };
 
 const aad = {
   wrap: (id: string) => `space-local:${id}`,
   keyring: (id: string) => `space-keyring:${id}`,
   meta: (id: string) => `space-meta:${id}`,
-  note: (spaceId: string, noteId: string) => `note:${spaceId}:${noteId}`,
 };
 
 type Device = { secret: Uint8Array; kdf: KdfParams };
@@ -187,40 +185,6 @@ export function saveKeyring(space: Unlocked, keyring: Keyring): Promise<void> {
 export function deleteSpace(id: string): Promise<void> {
   return serial(async () => {
     await writeJson(K.spaces, (await readSpaces()).filter((s) => s.id !== id));
-    await store.removeItem(K.notes(id));
-  });
-}
-
-type NoteRecord = { id: string; box: string };
-
-export async function listNotes(space: Unlocked): Promise<Note[]> {
-  const recs = await readJson<NoteRecord[]>(K.notes(space.id), []);
-  const notes: Note[] = [];
-  for (const r of recs) {
-    try {
-      notes.push(open<Note>(space.localKey, r.box, aad.note(space.id, r.id)));
-    } catch {
-      // A corrupted or tampered note is skipped instead of breaking the list.
-    }
-  }
-  return notes.sort((a, b) => b.updatedAt - a.updatedAt);
-}
-
-export function saveNote(space: Unlocked, note: Note): Promise<void> {
-  return serial(async () => {
-    const recs = await readJson<NoteRecord[]>(K.notes(space.id), []);
-    const box = seal(space.localKey, note, aad.note(space.id, note.id));
-    const i = recs.findIndex((r) => r.id === note.id);
-    if (i >= 0) recs[i] = { id: note.id, box };
-    else recs.push({ id: note.id, box });
-    await writeJson(K.notes(space.id), recs);
-  });
-}
-
-export function deleteNote(space: Unlocked, noteId: string): Promise<void> {
-  return serial(async () => {
-    const recs = await readJson<NoteRecord[]>(K.notes(space.id), []);
-    await writeJson(K.notes(space.id), recs.filter((r) => r.id !== noteId));
   });
 }
 

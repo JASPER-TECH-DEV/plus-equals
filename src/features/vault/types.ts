@@ -15,5 +15,3 @@ export type Unlocked = {
   keyring: Keyring;
   meta: SpaceMeta;
 };
-
-export type Note = { id: string; title: string; body: string; updatedAt: number };

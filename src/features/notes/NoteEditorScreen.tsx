@@ -4,14 +4,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useOpenSpace } from '@/features/vault/session';
-import type { Note } from '@/features/vault/types';
 import { newId } from '@/features/vault/vault';
 import { useTheme } from '@/shared/theme';
 import { formatWhen } from '@/shared/time';
 import { IconButton } from '@/shared/ui';
-import { useNotes } from './useNotes';
+import { NoteDraft, useNotes } from './useNotes';
 
-const AUTOSAVE_MS = 400;
+const AUTOSAVE_MS = 1200;
+
+type Note = NoteDraft & { updatedAt: number };
 
 const blank = (id: string): Note => ({ id, title: '', body: '', updatedAt: Date.now() });
 
@@ -33,7 +34,7 @@ export function NoteEditorScreen() {
     if (!notes || note) return;
     const found = notes.find((n) => n.id === id);
     stored.current = !!found;
-    latest.current = found ?? blank(id);
+    latest.current = found ? { id, title: found.title, body: found.body, updatedAt: found.updatedAt } : blank(id);
     setNote(latest.current);
   }, [notes, note, id]);
 

@@ -1,4 +1,4 @@
-import { changeCode, createSpace, deleteNote, deleteSpace, listNotes, saveKeyring, saveNote, unlock } from './vault';
+import { changeCode, createSpace, deleteSpace, saveKeyring, saveMeta, unlock } from './vault';
 
 const mockMem = new Map<string, string>();
 
@@ -31,20 +31,11 @@ describe('vault', () => {
     await expect(createSpace('1234', { name: 'Dup', accent: '#000' })).rejects.toThrow('code-taken');
   });
 
-  it('never stores codes, names or note text in readable form', async () => {
+  it('never stores codes or names in readable form', async () => {
     const space = (await unlock('1234'))!;
-    await saveNote(space, { id: 'n1', title: 'Flat checklist', body: 'Ask about heating', updatedAt: 1 });
+    await saveMeta(space, { ...space.meta, name: 'Sara Flat' });
     const disk = [...mockMem.values()].join('\n');
-    for (const secret of ['1234', 'Sara', 'Flat checklist', 'heating']) expect(disk).not.toContain(secret);
-  });
-
-  it('round-trips notes and deletes them', async () => {
-    const space = (await unlock('1234'))!;
-    await saveNote(space, { id: 'n2', title: 'Budget', body: 'Rent 1,150 — ünïcödé ✓', updatedAt: 2 });
-    expect((await listNotes(space)).map((n) => n.id)).toEqual(['n2', 'n1']);
-    expect((await listNotes(space))[0].body).toBe('Rent 1,150 — ünïcödé ✓');
-    await deleteNote(space, 'n1');
-    expect((await listNotes(space)).map((n) => n.id)).toEqual(['n2']);
+    for (const secret of ['1234', 'Sara']) expect(disk).not.toContain(secret);
   });
 
   it('joins a shared space with the partner keyring', async () => {
@@ -68,11 +59,10 @@ describe('vault', () => {
     expect(await changeCode(space, '7777')).toBe('taken');
     expect(await changeCode(space, '480516')).toBe('ok');
     expect(await unlock('1234')).toBeNull();
-    const moved = (await unlock('480516'))!;
-    expect((await listNotes(moved)).map((n) => n.title)).toContain('Budget');
+    expect((await unlock('480516'))?.meta.name).toBe('Sara Flat');
   });
 
-  it('deletes a space and its notes', async () => {
+  it('deletes a space', async () => {
     const space = (await unlock('480516'))!;
     await deleteSpace(space.id);
     expect(await unlock('480516')).toBeNull();
