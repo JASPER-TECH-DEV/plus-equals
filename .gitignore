@@ -40,8 +40,6 @@ yarn-error.*
 /ios
 /android
 
-# local tooling
-
 # env
 .env
 .env.*
