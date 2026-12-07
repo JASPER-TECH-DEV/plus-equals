@@ -9,7 +9,10 @@ import { SpaceHeader } from './SpaceHeader';
 
 type TabSpec = { name: string; title: string; icon: IconName };
 
-export const SPACE_TABS: TabSpec[] = [{ name: 'notes', title: 'Notes', icon: 'document-text-outline' }];
+export const SPACE_TABS: TabSpec[] = [
+  { name: 'chat', title: 'Chat', icon: 'chatbubbles-outline' },
+  { name: 'notes', title: 'Notes', icon: 'document-text-outline' },
+];
 
 export function SpaceTabs() {
   const space = useOpenSpace();
@@ -28,6 +31,7 @@ export function SpaceTabs() {
           sceneStyle: { backgroundColor: t.bg },
         }}
       >
+        <Tabs.Screen name="index" options={{ href: null }} />
         {SPACE_TABS.map((tab) => (
           <Tabs.Screen
             key={tab.name}
