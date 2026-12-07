@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { eventStore } from '@/features/events/store';
+import { clearMedia } from '@/features/media/media';
 import { leaveSpace } from '@/features/sync/leave';
 import { clearSyncCursor } from '@/features/sync/SpaceSync';
 import { useOpenSpace, useSession } from '@/features/vault/session';
@@ -21,6 +22,7 @@ export function DangerSection() {
     await deleteSpace(space.id);
     await eventStore.clear(space.id);
     await clearSyncCursor(space.id);
+    await clearMedia(space.id);
     lock();
   }
 

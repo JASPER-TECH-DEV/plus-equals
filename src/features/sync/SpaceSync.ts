@@ -1,6 +1,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { bus } from '@/features/events/bus';
 import { eventStore } from '@/features/events/store';
+import { uploadPending } from '@/features/media/media';
 import { store } from '@/shared/storage/store';
 import { api, Member } from './api';
 import { backendConfigured, ensureUser } from './client';
@@ -118,6 +119,7 @@ export class SpaceSync {
   flush(): Promise<void> {
     this.flushing ??= (async () => {
       try {
+        await uploadPending(this.spaceId);
         const pending = await eventStore.pending(this.spaceId);
         if (!pending.length) return;
         const sent = await api.pushEvents(pending);
