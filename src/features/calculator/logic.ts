@@ -1,19 +1,15 @@
-// Pure calculator logic. No React, no storage: easy to test.
-//
-// Besides doing arithmetic, it tracks `typed`: the digits entered since the
-// last clear, operator or "=". When "=" is pressed with no pending operator and
-// `typed` is 4–12 digits, that is a *candidate code*. The calculator still
-// behaves normally; the screen decides whether the code opens a space.
-
+// `typed` collects the digits entered since the last clear, operator or "=".
+// Pressing "=" with no pending operator and 4-12 typed digits yields a code;
+// the calculator itself still behaves normally.
 export type Op = '+' | '−' | '×' | '÷';
 export type Key = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '.' | 'AC' | '±' | '%' | Op | '=';
 
 export type CalcState = {
-  cur: string; // what the display shows, unformatted ("-12.5", "Error")
-  prev: number | null; // left operand while an operator is pending
+  cur: string;
+  prev: number | null;
   op: Op | null;
-  fresh: boolean; // next digit starts a new number
-  typed: string; // digits typed since the last clear / operator / "="
+  fresh: boolean;
+  typed: string;
 };
 
 export const initialCalc: CalcState = { cur: '0', prev: null, op: null, fresh: false, typed: '' };
@@ -91,12 +87,10 @@ export function press(s: CalcState, key: Key): { state: CalcState; code: string 
   return { state: st, code: null };
 }
 
-/** The code that "=" would submit right now, without pressing it. Used by long-press. */
 export function pendingCode(s: CalcState): string | null {
   return !s.op && CODE_RE.test(s.typed) ? s.typed : null;
 }
 
-/** 1234567.5 -> "1,234,567.5". Leaves "Error" and exponent forms alone. */
 export function formatDisplay(raw: string): string {
   if (raw === 'Error' || /e/i.test(raw)) return raw;
   const neg = raw.startsWith('-');

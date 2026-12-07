@@ -1,0 +1,44 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Tabs } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useOpenSpace } from '@/features/vault/session';
+import { useTheme } from '@/shared/theme';
+import type { IconName } from '@/shared/ui';
+import { SpaceHeader } from './SpaceHeader';
+
+type TabSpec = { name: string; title: string; icon: IconName };
+
+export const SPACE_TABS: TabSpec[] = [{ name: 'notes', title: 'Notes', icon: 'document-text-outline' }];
+
+export function SpaceTabs() {
+  const space = useOpenSpace();
+  const t = useTheme();
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={['top', 'left', 'right']}>
+      <StatusBar style="auto" />
+      <SpaceHeader />
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: space.meta.accent,
+          tabBarInactiveTintColor: t.mut,
+          tabBarStyle: { backgroundColor: t.bg, borderTopColor: t.line },
+          sceneStyle: { backgroundColor: t.bg },
+        }}
+      >
+        {SPACE_TABS.map((tab) => (
+          <Tabs.Screen
+            key={tab.name}
+            name={tab.name}
+            options={{
+              title: tab.title,
+              tabBarIcon: ({ color, size }) => <Ionicons name={tab.icon} color={String(color)} size={size} />,
+            }}
+          />
+        ))}
+      </Tabs>
+    </SafeAreaView>
+  );
+}

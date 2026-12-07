@@ -25,7 +25,10 @@
       "expo-router",
       "expo-status-bar",
       "expo-secure-store",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-audio",
+      "expo-sharing",
+      "expo-image"
     ],
     "scheme": "plusequals",
     "experiments": {

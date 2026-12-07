@@ -1,4 +1,4 @@
-import { CalcState, formatDisplay, initialCalc, Key, pendingCode, press } from '../calc';
+import { CalcState, formatDisplay, initialCalc, Key, pendingCode, press } from './logic';
 
 function run(keys: string): { state: CalcState; codes: string[] } {
   let state = initialCalc;
