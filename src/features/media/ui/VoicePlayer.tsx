@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { MediaRef } from '@/features/events/types';
 import { formatDuration } from '@/shared/time';
@@ -10,13 +10,17 @@ type Props = { media: MediaRef; color: string; track: string };
 
 export function VoicePlayer({ media, color, track }: Props) {
   const [wanted, setWanted] = useState(false);
+  const startWhenReady = useRef(false);
   const { uri, failed } = useFileUri(media, wanted);
   const player = useAudioPlayer(uri ?? null, { updateInterval: 200 });
   const status = useAudioPlayerStatus(player);
 
   useEffect(() => {
-    if (uri && wanted && status.isLoaded && !status.playing && status.currentTime === 0) player.play();
-  }, [uri, wanted, status.isLoaded, status.playing, status.currentTime, player]);
+    if (uri && status.isLoaded && startWhenReady.current) {
+      startWhenReady.current = false;
+      player.play();
+    }
+  }, [uri, status.isLoaded, player]);
 
   useEffect(() => {
     if (status.didJustFinish) {
@@ -31,7 +35,10 @@ export function VoicePlayer({ media, color, track }: Props) {
   const loading = wanted && !uri && !failed;
 
   function toggle() {
-    if (!wanted) return setWanted(true);
+    if (!wanted) {
+      startWhenReady.current = true;
+      return setWanted(true);
+    }
     if (status.playing) player.pause();
     else player.play();
   }
