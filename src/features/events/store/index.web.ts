@@ -1,7 +1,7 @@
 import type { EventRecord } from '../types';
 import { EventStore, sortRecords } from './types';
 
-const DB_NAME = 'plus-equals';
+const DB_NAME = 'calc';
 const STORE = 'events';
 
 let dbPromise: Promise<IDBDatabase> | null = null;

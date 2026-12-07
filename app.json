@@ -1,18 +1,18 @@
 {
   "expo": {
     "name": "Calculator",
-    "slug": "plus-equals",
+    "slug": "pocket-calculator",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "tn.jaspertech.plusequals"
+      "bundleIdentifier": "com.pocketcalc.calculator"
     },
     "android": {
-      "package": "tn.jaspertech.plusequals",
-      "versionCode": 1,
+      "package": "com.pocketcalc.calculator",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#17171A",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -41,6 +41,7 @@
       "themeColor": "#000000"
     },
     "plugins": [
+      "./plugins/withReleaseSigning",
       "expo-router",
       "expo-status-bar",
       "expo-secure-store",
@@ -86,7 +87,7 @@
       "expo-font",
       "expo-asset"
     ],
-    "scheme": "plusequals",
+    "scheme": "pocketcalc",
     "experiments": {
       "typedRoutes": true
     },

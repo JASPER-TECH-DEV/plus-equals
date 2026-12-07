@@ -17,7 +17,7 @@ export function ScanInvite({ accent, onInvite }: { accent: string; onInvite: (in
     if (handled.current) return;
     const invite = decodeInvite(raw);
     if (!invite) {
-      setError('That is not a Plus Equals invite.');
+      setError('That code is not an invite.');
       return;
     }
     handled.current = true;

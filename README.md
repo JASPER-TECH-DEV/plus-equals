@@ -167,6 +167,8 @@ alerts stay hidden in settings.
 
 A local build also works: `npx expo prebuild -p android`, then
 `cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a`.
+Release builds are signed with your own key, set up once as described in
+[docs/android-release.md](docs/android-release.md); without it they come out unsigned.
 On Windows, native builds hit the 260-character path limit from a deep
 folder: enable long paths, or build from a copy at a short path such as `C:\pe`.
 

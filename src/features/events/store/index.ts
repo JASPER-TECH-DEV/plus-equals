@@ -16,7 +16,7 @@ let db: SQLite.SQLiteDatabase | null = null;
 
 function database() {
   if (db) return db;
-  db = SQLite.openDatabaseSync('plus-equals.db');
+  db = SQLite.openDatabaseSync('calc.db');
   db.execSync(`
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS events (

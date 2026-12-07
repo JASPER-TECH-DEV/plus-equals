@@ -1,6 +1,6 @@
 import type { BlobCache } from './blobCache.types';
 
-const DB_NAME = 'plus-equals-blobs';
+const DB_NAME = 'calc-blobs';
 const STORE = 'blobs';
 
 let dbPromise: Promise<IDBDatabase> | null = null;

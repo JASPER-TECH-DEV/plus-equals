@@ -29,7 +29,7 @@ const remove = async (key: string) => {
  * localStorage on its own is useless, and page scripts can use the key but
  * never read it.
  */
-const KEY_DB = 'plus-equals-keys';
+const KEY_DB = 'calc-keys';
 const KEY_STORE = 'keys';
 const KEY_ID = 'secrets';
 const IV_LEN = 12;
