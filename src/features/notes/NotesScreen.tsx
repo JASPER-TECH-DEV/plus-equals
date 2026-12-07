@@ -23,13 +23,13 @@ export function NotesScreen() {
         keyExtractor={(n) => n.id}
         contentContainerStyle={styles.list}
         ListEmptyComponent={notes ? <EmptyState title="No notes yet" text="Everything here is encrypted." /> : undefined}
-        renderItem={({ item }) => <NoteRow note={item} onPress={() => openNote(item.id)} />}
+        renderItem={({ item }) => <NoteRow note={item} partnerName={space.meta.name} onPress={() => openNote(item.id)} />}
       />
     </View>
   );
 }
 
-function NoteRow({ note, onPress }: { note: NoteItem; onPress: () => void }) {
+function NoteRow({ note, partnerName, onPress }: { note: NoteItem; partnerName: string; onPress: () => void }) {
   const t = useTheme();
   const preview = note.body.split('\n').filter(Boolean).slice(0, 3).join(', ');
   return (
@@ -44,7 +44,9 @@ function NoteRow({ note, onPress }: { note: NoteItem; onPress: () => void }) {
       <Text style={{ color: t.mut, fontSize: 14 }} numberOfLines={2}>
         {preview || 'Empty note'}
       </Text>
-      <Text style={[styles.time, { color: t.mut }]}>{formatWhen(note.updatedAt)}</Text>
+      <Text style={[styles.time, { color: t.mut }]}>
+        {formatWhen(note.updatedAt)} · {note.editedByMe ? 'You' : partnerName}
+      </Text>
     </Pressable>
   );
 }
