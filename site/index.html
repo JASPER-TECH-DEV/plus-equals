@@ -13,7 +13,7 @@
   <link rel="icon" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <!-- Bump ?v= on style.css and app.js when they change: browsers keep them for a week. -->
-  <link rel="stylesheet" href="/style.css?v=3">
+  <link rel="stylesheet" href="/style.css?v=6">
 </head>
 <body id="top">
   <a class="skip" href="#inside">Skip the calculator</a>
@@ -35,7 +35,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="kicker">Calculator</p>
-        <h1 id="hero-title">Just a calculator.<br><span class="soft">Mostly.</span></h1>
+        <h1 id="hero-title" aria-label="Just a calculator. Mostly.">Just a calculator.<br><span class="soft" id="mostly" aria-hidden="true">Mostly.</span></h1>
         <p class="lede">This is a working calculator. It's also the front door to a private space for two people.</p>
         <div class="cta">
           <a class="btn primary" href="/calculator.apk" download>Download for Android</a>
@@ -153,6 +153,6 @@
     <a href="https://nebras.space">Made by Nebras</a>
   </footer>
 
-  <script src="/app.js?v=3" defer></script>
+  <script src="/app.js?v=6" defer></script>
 </body>
 </html>

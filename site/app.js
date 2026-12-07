@@ -128,3 +128,37 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 })();
+
+// The headline hesitates: "Mmmm…" becomes "Mostly." Skipped when motion is reduced.
+(() => {
+  const el = document.getElementById('mostly');
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const type = async (text, ms) => {
+    for (const ch of text) {
+      el.textContent += ch;
+      await wait(ms);
+    }
+  };
+  const erase = async (keep, ms) => {
+    while (el.textContent.length > keep) {
+      el.textContent = el.textContent.slice(0, -1);
+      await wait(ms);
+    }
+  };
+
+  (async () => {
+    el.textContent = '';
+    el.classList.add('caret');
+    await wait(700);
+    await type('Mmmm', 220);
+    await type('…', 260);
+    await wait(900);
+    await erase(1, 70);
+    await wait(250);
+    await type('ostly.', 85);
+    await wait(1600);
+    el.classList.remove('caret');
+  })();
+})();
