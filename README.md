@@ -146,7 +146,7 @@ For Supabase:
 
 ```bash
 npm run build:web    # writes dist/
-npx wrangler deploy  # publishes dist/ as a Cloudflare static site (wrangler.jsonc)
+npx wrangler pages deploy --branch main  # publishes dist/ to Cloudflare Pages (wrangler.jsonc)
 ```
 
 Any static host with HTTPS and a fallback to `index.html` works too. Add the
