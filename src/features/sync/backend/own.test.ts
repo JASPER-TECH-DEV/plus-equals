@@ -5,7 +5,8 @@
  * `SYNC_TEST_URL=http://127.0.0.1:8799 npx jest own.test`.
  */
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { type IncomingMessage, request } from 'node:http';
+import { type IncomingMessage, request as httpRequest } from 'node:http';
+import { request as httpsRequest } from 'node:https';
 import type { EventRecord } from '@/features/events/types';
 import { ownBackend } from './own';
 import type { Backend } from './types';
@@ -22,6 +23,7 @@ jest.mock('@/shared/storage/store', () => {
 // The Expo test setup replaces fetch with a stub; talk to the server for real.
 globalThis.fetch = ((input: string, init: RequestInit = {}) =>
   new Promise((resolve, reject) => {
+    const request = input.startsWith('https:') ? httpsRequest : httpRequest;
     const req = request(input, { method: init.method ?? 'GET', headers: init.headers as Record<string, string> }, (res: IncomingMessage) => {
       const chunks: Buffer[] = [];
       res.on('data', (c: Buffer) => chunks.push(c));
