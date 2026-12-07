@@ -12,9 +12,8 @@ import { useSession } from '@/features/vault/session';
 import type { Unlocked } from '@/features/vault/types';
 import { createSpace } from '@/features/vault/vault';
 import { ACCENTS, useTheme } from '@/shared/theme';
-import { Button } from '@/shared/ui';
+import { Button, ModeSwitch } from '@/shared/ui';
 import { LookFields } from './LookFields';
-import { ModeSwitch } from './ModeSwitch';
 
 type Mode = 'new' | 'join';
 

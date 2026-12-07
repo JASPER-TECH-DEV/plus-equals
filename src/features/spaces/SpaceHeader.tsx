@@ -30,6 +30,7 @@ export function SpaceHeader() {
           {backendConfigured && !partner && (
             <IconButton name="person-add-outline" label="Invite partner" onPress={() => router.push('/space/invite')} />
           )}
+          <IconButton name="pulse-outline" label="Activity" onPress={() => router.push('/space/activity')} />
           <IconButton name="settings-outline" label="Space settings" onPress={() => router.push('/space/settings')} />
         </View>
       }

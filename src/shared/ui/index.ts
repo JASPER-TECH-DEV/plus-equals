@@ -7,3 +7,4 @@ export { useToast } from './Toast';
 export { ActionSheet, type SheetAction } from './ActionSheet';
 export { EmptyState } from './EmptyState';
 export { TabTitle } from './TabTitle';
+export { ModeSwitch } from './ModeSwitch';
