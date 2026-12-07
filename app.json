@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "calc-spaces",
-    "slug": "calc-spaces",
+    "name": "Plus Equals",
+    "slug": "plus-equals",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false
     },
     "android": {
       "adaptiveIcon": {
@@ -20,6 +20,16 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-sqlite"
+    ],
+    "scheme": "plusequals",
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
