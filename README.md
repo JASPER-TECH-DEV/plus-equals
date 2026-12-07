@@ -146,9 +146,11 @@ For Supabase:
 
 ```bash
 npm run build:web    # writes dist/
+npx wrangler deploy  # publishes dist/ as a Cloudflare static site (wrangler.jsonc)
 ```
 
-Serve `dist/` from any static host with HTTPS and a fallback to `index.html`.
+Any static host with HTTPS and a fallback to `index.html` works too. Add the
+web app's address to the sync server's `ALLOWED_ORIGINS`.
 Push alerts need HTTPS; on iPhone they work once the app is added to the Home
 Screen.
 

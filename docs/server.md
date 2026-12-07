@@ -56,6 +56,12 @@ You need Node 22.18 or newer, Postgres, and nginx.
    Check it with `curl https://sync.example.com/up`.
 
 5. **The app.** Set `EXPO_PUBLIC_SYNC_URL=https://sync.example.com` and build.
+   For the web app, also list its address in the server's `.env` so browsers
+   may call the API, then restart the service:
+
+   ```sh
+   ALLOWED_ORIGINS=https://calculator.example.com
+   ```
 
 ## Updating
 
@@ -64,6 +70,9 @@ cd /opt/plus-equals && sudo git pull
 cd server && sudo npm ci --omit=dev
 sudo systemctl restart plus-equals
 ```
+
+`.env` and `data/` must stay owned by `plus-equals`; the service exits with
+`JWT_SECRET is not set` when it can't read `.env`.
 
 ## Disk
 
